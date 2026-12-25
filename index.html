@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Вода 3D — мир от первого лица</title>
+<title>FLOWCRAFT — блочный мир с водой и лавой</title>
 <meta name="claude:search" content="Мини-Майнкрафт от первого лица с реалистичной симуляцией воды: бегай и прыгай по блочному миру, чанки появляются с анимацией, вода течёт водопадами, плещется и реагирует на игрока. Рука справа двигается при ходьбе. Управление: джойстик слева и свайп справа на телефоне, WASD и мышь на компьютере.">
 <style>
 :root{color-scheme:light dark;--panel:rgba(9,22,38,.62);--line:rgba(255,255,255,.18);--text:#eaf4ff;--muted:#a9c0d6;--accent:#43c6f2;--ink:#052233}
@@ -38,6 +38,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#d3e6f4;color:var(--te
 #plc{right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(env(safe-area-inset-bottom,0px) + 97px)}
 #sqz{right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}
 #crh{right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(env(safe-area-inset-bottom,0px) + 183px)}
+#pwa,#plv{right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}
+#slv{right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(env(safe-area-inset-bottom,0px) + 97px)}
 #ign{right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}
 #crf{right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 264px)}
 .hbar{flex:none;width:26px;height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 15px system-ui;padding:0;cursor:pointer}
@@ -96,16 +98,44 @@ html,body{height:100%;margin:0;overflow:hidden;background:#d3e6f4;color:var(--te
 .rinfo{margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.06);text-align:center}
 .rinfo small{display:block;color:var(--muted);font-size:12px}
 @media (prefers-reduced-motion:reduce){#hint,#uw{transition:none}}
+/* ---------- FLOWCRAFT menu ---------- */
+#menu{background:radial-gradient(120% 90% at 50% 35%,rgba(8,24,44,.25),rgba(4,12,24,.82));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mbox{position:relative;width:min(420px,100%);padding:20px 18px 18px;border-radius:22px;border:1px solid rgba(140,210,255,.22);background:linear-gradient(180deg,rgba(17,36,62,.95),rgba(8,17,32,.96));box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.mbox:before{content:"";display:block;height:4px;margin:-8px 0 14px;border-radius:2px;background:linear-gradient(90deg,#28b6f6,#7fe3ff 40%,#ffb02e 62%,#ff5a1f)}
+.mbox h2{letter-spacing:.04em}
+#brand{display:none;text-align:center;margin:2px 0 6px}
+#menu[data-s=sMain] #brand{display:block}
+#menu[data-s=sMain] #mTitle{display:none}
+#logo{display:block;width:100%;max-width:370px;height:auto;margin:0 auto;image-rendering:pixelated}
+#brand p{margin:8px 0 0;font:700 11px system-ui;letter-spacing:.34em;text-transform:uppercase;color:#9fc6e6}
+.lbl{display:block;margin:14px 2px 0;font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fld{height:44px;border-radius:12px;background:rgba(0,0,0,.28)}
+.mb{height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#2b4466,#1d3050);box-shadow:0 4px 0 #0c1729;text-shadow:0 1px 1px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s,filter .12s}
+.mb:hover{filter:brightness(1.12)}
+.mb:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1729}
+.mb:focus-visible{outline:3px solid #9fe4ff;outline-offset:2px}
+.mb.pri{color:#fff;background:linear-gradient(180deg,#37c4f5,#1583c9);box-shadow:0 4px 0 #0a4d7d}
+.mb.lav{color:#fff;background:linear-gradient(180deg,#ff9a2e,#df4d12);border-color:rgba(255,255,255,.2);box-shadow:0 4px 0 #822806}
+.mb.big{height:64px;justify-content:flex-start;gap:14px;padding:0 16px;text-align:left}
+.bi{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,0,0,.2);font-size:17px}
+.bt b{display:block;font-size:16px}
+.bt small{display:block;margin-top:2px;font:500 12px system-ui;opacity:.88}
+.inl .mb{height:44px}
+.chk input{accent-color:#2fb8ee}
+@media (max-height:520px){#brand p{display:none}#logo{max-width:250px}.lbl{margin-top:6px}.mb{margin-top:8px}.mb.big{height:52px}}
+@media (prefers-reduced-motion:reduce){.mb{transition:none}}
+body:has(#menu:not([hidden])) #hint{visibility:hidden}
+@media (max-height:440px){.mbox{padding:12px 16px 14px}.mbox:before{margin:-4px 0 8px}#logo{max-width:210px}.lbl{display:none}.fld{height:38px}.chk{margin-top:6px}.mb{height:40px}.mb.big{height:46px}.bt small{display:none}.bi{width:30px;height:30px}}
 </style></head><body>
 <canvas id="c" aria-label="Мир от первого лица"></canvas>
 <div id="uw"></div><div id="xh"></div>
 <div id="fail" hidden>Не удалось запустить 3D. Откройте страницу в браузере с поддержкой WebGL.</div>
-<div class="badge"><h1>Вода 3D</h1><p>чанков <b id="cn">0</b> · воды <b id="vol">0</b> м³</p></div>
+<div class="badge"><h1>FLOWCRAFT</h1><p>чанков <b id="cn">0</b> · воды <b id="vol">0</b> м³</p></div>
 <button class="pill" id="rainBtn" aria-pressed="false">Дождь</button>
 <button class="pill" id="emBtn" aria-label="Эмоции" title="Эмоции (G)" aria-pressed="false">😎</button>
 <button class="pill" id="viewBtn" aria-label="Вид от 3-го лица" title="Вид от 3-го лица (V)" aria-pressed="false">👁</button>
 <button class="pill" id="fsBtn" aria-label="Полный экран" title="Полный экран (F)">⛶</button>
-<div id="hint">Слева — идти, справа — смотреть. Слот 2 — ведро: подойди к воде, смотри вниз на воду — ведро опустится в неё, потяни камеру вверх — зачерпнёшь. Тап (на ПК — зажать мышь) — вылить.<br>Кнопки справа: «Ломать» — сломать блок (он прилетит в инвентарь, кнопку можно держать), «Ставить» — поставить выбранный блок (слоты 3–8). Дерево: наведи на ствол и бей «Ломать» 5 раз — получишь древесину (слот 8).<br>«Присесть» (или клавиша C) доступно всегда. Слот 9 — губка: води камерой по луже или каплям — губка впитает воду и посинеет. «Выжать» — вылить воду из губки.<br>Блоки теперь можно ставить и в воздухе. Динамит (слот 0): «Создать» (2 песка + 1 камень), «Ставить»; огниво (слот −) — «Поджечь», потом отбегай! Стрелки ◀ ▶ листают инвентарь.<br>ПК: WASD, мышь, пробел — прыжок, Shift — бег, 1–9, 0, − — слоты, C — присесть, Q — сломать (с губкой — выжать), E — поставить, F — полный экран.</div>
+<div id="hint">Слева — идти, справа — смотреть. Слот 2 — ведро: подойди к воде, смотри вниз на воду — ведро опустится в неё, потяни камеру вверх — зачерпнёшь. Тап (на ПК — зажать мышь) — вылить.<br>Кнопки справа: «Ломать» — сломать блок (он прилетит в инвентарь, кнопку можно держать), «Ставить» — поставить выбранный блок (слоты 3–8). Дерево: наведи на ствол и бей «Ломать» 5 раз — получишь древесину (слот 8).<br>«Присесть» (или клавиша C) доступно всегда. Слот 9 — губка: води камерой по луже или каплям — губка впитает воду и посинеет. «Выжать» — вылить воду из губки.<br>Блоки теперь можно ставить и в воздухе. Динамит (слот 0): «Создать» (2 песка + 1 камень), «Ставить»; огниво (слот −) — «Поджечь», потом отбегай! Стрелки ◀ ▶ листают инвентарь.<br>Последняя страница: бесконечное ведро воды («Лить» — держать), ведро лавы («Лить» — держать, «Убрать» — зачерпнуть) и обсидиан. Лава + вода = обсидиан.<br>ПК: WASD, мышь, пробел — прыжок, Shift — бег, 1–9, 0, − — слоты, C — присесть, Q — сломать (с губкой — выжать), E — поставить, F — полный экран.</div>
 <div id="stk" hidden><i id="knob"></i></div>
 <button id="jump" aria-label="Прыжок">Прыжок</button>
 <button class="act" id="brk" aria-label="Ломать"><span class="ic">⛏</span>Ломать</button>
@@ -116,18 +146,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#d3e6f4;color:var(--te
 <button class="act" id="crh" aria-label="Присесть"><span class="ic">🧎</span>Присесть</button>
 <button class="act" id="ign" hidden aria-label="Поджечь"><span class="ic">🔥</span>Поджечь</button>
 <button class="act" id="crf" hidden aria-label="Создать динамит"><span class="ic">🧨</span>Создать</button>
+<button class="act" id="pwa" hidden aria-label="Лить воду"><span class="ic">💦</span>Лить</button>
+<button class="act" id="plv" hidden aria-label="Вылить лаву"><span class="ic">🌋</span>Лить</button>
+<button class="act" id="slv" hidden aria-label="Зачерпнуть лаву"><span class="ic">🪣</span>Убрать</button>
 <div id="msg"></div>
 <button class="pill" id="menuBtn" aria-label="Меню" title="Меню">☰</button>
 <div id="room" hidden></div>
 <div id="menu">
 <div class="mbox">
-<h2 id="mTitle">Вода 3D</h2>
+<div id="brand"><canvas id="logo" role="img" aria-label="FLOWCRAFT"></canvas><p>Строй · Лей · Взрывай</p></div>
+<h2 id="mTitle">FLOWCRAFT</h2>
 
 <section class="scr" id="sMain">
+<label class="lbl" for="nameIn">Имя игрока</label>
 <input class="fld" id="nameIn" maxlength="16" placeholder="Ваше имя" autocomplete="off" aria-label="Ваше имя">
 <label class="chk"><input type="checkbox" id="solRiv" checked>Речки в мире</label>
-<button class="mb pri" id="bSolo">Одиночная игра</button>
-<button class="mb" id="bMulti">Мультиплеер</button>
+<button class="mb big pri" id="bSolo"><span class="bi">▶</span><span class="bt"><b>Одиночная игра</b><small>Свой мир без ограничений</small></span></button>
+<button class="mb big lav" id="bMulti"><span class="bi">👥</span><span class="bt"><b>Мультиплеер</b><small>Играй с друзьями, до 10 человек</small></span></button>
 <button class="mb" id="bSkin"><canvas id="mini" width="32" height="64" style="width:16px;height:32px"></canvas>Скин</button>
 </section>
 
@@ -166,7 +201,26 @@ html,body{height:100%;margin:0;overflow:hidden;background:#d3e6f4;color:var(--te
 
 <div id="emWheel" hidden><div class="emw" id="emw"></div></div>
 <div id="skAsk" hidden role="dialog" aria-modal="true" aria-labelledby="skAskT"><div class="askbox"><b id="skAskT">Это скин Майнкрафта?</b><p>«Да» — готовый скин 64×64, всё как обычно. «Нет» — это просто фото: оно останется чётким, без пикселей, и его увидят все игроки.</p><button class="mb pri" id="skYes">Да, это скин</button><button class="mb" id="skNo">Нет, это фото</button><button class="mb" id="skCancel">Отмена</button></div></div>
-<div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
+<div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="slot" data-s="12" aria-label="Бесконечное ведро воды"><span>🪣</span><em>∞</em></button><button class="slot" data-s="13" aria-label="Ведро лавы"><span>🌋</span><em>∞</em></button><button class="slot" data-s="14" aria-label="Обсидиан"><span class="sw" style="--c:#2a1a42"></span><em>0</em></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
+<script>
+/* FLOWCRAFT logo: block letters, "FLOW" is water and "CRAFT" is lava */
+(function(){
+  const c=document.getElementById('logo'); if(!c) return;
+  const F={F:['11111','10000','10000','11110','10000','10000','10000'],L:['10000','10000','10000','10000','10000','10000','11111'],
+    O:['01110','10001','10001','10001','10001','10001','01110'],W:['10001','10001','10001','10101','10101','11011','10001'],
+    C:['01111','10000','10000','10000','10000','10000','01111'],R:['11110','10001','10001','11110','10100','10010','10001'],
+    A:['01110','10001','10001','11111','10001','10001','10001'],T:['11111','00100','00100','00100','00100','00100','00100']};
+  const word='FLOWCRAFT', U=8, PAD=10, DEPTH=6;
+  c.width=(word.length*6-1)*U+PAD*2; c.height=7*U+PAD*2+DEPTH;
+  const g=c.getContext('2d'); if(!g) return;
+  const cells=[];
+  [...word].forEach((ch,i)=>F[ch].forEach((row,y)=>[...row].forEach((v,x)=>{ if(v==='1') cells.push([PAD+(i*6+x)*U,PAD+y*U,y,i<4]); })));
+  g.fillStyle='#050b16'; for(const [x,y] of cells) g.fillRect(x-3,y-3,U+6,U+DEPTH+6);
+  for(const [x,y,,wa] of cells){ g.fillStyle=wa?'#0b5688':'#8a2a06'; g.fillRect(x,y+DEPTH,U,U); }
+  const W=['#c9f4ff','#8fe2ff','#5fcfff','#3dbcf5','#2aa6e8','#1d8fd6','#167bc2'], L=['#fff0a8','#ffd451','#ffb32e','#ff961f','#ff7a16','#f45f10','#dc480c'];
+  for(const [x,y,row,wa] of cells){ g.fillStyle=(wa?W:L)[row]; g.fillRect(x,y,U,U); g.fillStyle='rgba(255,255,255,.28)'; g.fillRect(x,y,U,2); g.fillStyle='rgba(0,0,0,.14)'; g.fillRect(x+U-2,y,2,U); }
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -189,17 +243,20 @@ const BT=[
   {name:'Песок', top:[.84,.77,.52], side:[.80,.73,.49]},
   {name:'Снег',  top:[.95,.97,1],   side:[.95,.97,1]},
   {name:'Древесина', top:[.74,.54,.31], side:[.66,.47,.26]},
-  {name:'Динамит', top:[.93,.9,.8], side:[.8,.16,.12]}];
+  {name:'Динамит', top:[.93,.9,.8], side:[.8,.16,.12]},
+  {name:'Обсидиан', top:[.17,.1,.27], side:[.12,.07,.2]}];
 const edits=new Map();               /* "x,z" -> {h: new column height, ty: {y: block type placed by the player}} */
 const DEEP=16, MAXH=40+DEEP;   /* the ground is lifted by SH blocks of rock, so you can dig DEEP blocks lower than before (SH=0 only in old rooms) */
 let SH=DEEP, riversOn=true, worldSH=-1, worldRivers=null;
 const wcache=new Map();              /* water left behind in blocks outside the window (frozen until you come back) */
 const G0=9.8, DT=0.012, THIN=0.0008, MAN=0.012, VMAX=8, WET=0.002, OUT=-50;
 const ht=new Uint8Array(W*D);
-const G=new Float32Array(NN), h=new Float32Array(NN);
-const fo=new Float32Array(NN), fo2=new Float32Array(NN), sc=new Float32Array(NN);
-const u=new Float32Array(UN), w=new Float32Array(UN), u2=new Float32Array(UN), w2=new Float32Array(UN);
-const fu=new Float32Array(UN), fw=new Float32Array(UN);
+const G=new Float32Array(NN); let h=new Float32Array(NN);
+const LAVA_VISC=14, LAVA_STICK=4;   /* thickness of lava: drag, and how deep it must be to creep over dry ground */
+let lavaPass=false;   /* true while the water code is running over the lava arrays */
+let fo=new Float32Array(NN); const fo2=new Float32Array(NN), sc=new Float32Array(NN);
+let u=new Float32Array(UN), w=new Float32Array(UN); const u2=new Float32Array(UN), w2=new Float32Array(UN);
+let fu=new Float32Array(UN), fw=new Float32Array(UN);
 let sources=[];
 const rvC=[];   /* simulation cells of river beds inside the window: their water is topped up to the river level */
 const SRC_Q=3.0; /* m3/s per source */
@@ -224,7 +281,7 @@ function baseHeight(x,z){
   const k=Math.sin(x*.55+1)*Math.cos(z*.5)+Math.sin((x+z)*.33);
   return k>1.15?3:(k>.55?2:1);
 }
-const SPREAD_T=[.018,.020,.006,.030,.012,.005,.005], spT=new Float32Array(W*D);   /* how deep (m) water must be to keep creeping over this ground: grass, dirt, stone, sand, snow, wood, dynamite */
+const SPREAD_T=[.018,.020,.006,.030,.012,.005,.005,.005], spT=new Float32Array(W*D);   /* how deep (m) water must be to keep creeping over this ground: grass, dirt, stone, sand, snow, wood, dynamite */
 function setGroundBlock(bx,bz){
   const v=ht[bz*W+bx];
   for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) G[(bz*S+dj)*n+bx*S+di]=v;
@@ -267,7 +324,7 @@ function buildWorld(){
   wcache.clear();
   windowTerrain();
   h.fill(0); fo.fill(0); u.fill(0); w.fill(0); fu.fill(0); fw.fill(0);
-  sources=[];
+  sources=[]; resetLava();
   for(let bz=0;bz<D;bz++)for(let bx=0;bx<W;bx++) fillBlockWater(bx,bz);
 }
 /* move the window by whole blocks: keep the overlap, park water that leaves, bring back (or create) water that enters */
@@ -289,6 +346,7 @@ function shiftWindow(nOX,nOZ){
     if(any) wcache.set(key,a); else wcache.delete(key);
   }
   const dxc=dx*S, dzc=dz*S;
+  shiftLava(dx,dz);
   shift2(h,n,n,dxc,dzc); shift2(fo,n,n,dxc,dzc); shift2(u,n+1,n,dxc,dzc); shift2(w,n,n+1,dxc,dzc);
   fu.fill(0); fw.fill(0);
   OX=nOX; OZ=nOZ;
@@ -317,7 +375,7 @@ function face(GL,hL,GR,hR,vin,tL,tR){
   const dd=v>0?dL:dR, d=dd>.01?dd:.01;
   const sp=v<0?-v:v;
   const film=(.03/(d>.1?d:.1))*(1-smooth(.3,1,d));
-  v/=1+DT*(MAN*sp/(d*Math.cbrt(d))+film+.01);
+  v/=1+DT*(MAN*sp/(d*Math.cbrt(d))+film+.01+(lavaPass?LAVA_VISC:0));
   if(v>0&&dL<=THIN) v=0; else if(v<0&&dR<=THIN) v=0;
   else if(v>0&&dR<=THIN&&dL<tR) v=0; else if(v<0&&dL<=THIN&&dR<tL) v=0;   /* water thinner than the ground's threshold does not spread onto dry ground, but it also does not disappear */
   if(v>VMAX)v=VMAX; else if(v<-VMAX)v=-VMAX;
@@ -342,7 +400,7 @@ function sW(x,z){
   return (w2[r0+i0]*(1-tx)+w2[r0+i1]*tx)*(1-tz)+(w2[r1+i0]*(1-tx)+w2[r1+i1]*tx)*tz;
 }
 function step(){
-  spK=rain?.3:1;
+  spK=lavaPass?LAVA_STICK:(rain?.3:1);
   /* advect velocities (semi-Lagrangian) */
   u2.set(u); w2.set(w);
   for(let j=0;j<n;j++)for(let i=0;i<=n;i++){
@@ -414,12 +472,12 @@ function step(){
   }
   /* sources: one block each, Q spread over its 4x4 cells */
   const add=SRC_Q*DT/(S*S*DX*DX);
-  for(let s=0;s<sources.length;s++){
+  for(let s=0;!lavaPass&&s<sources.length;s++){
     const sb=sources[s];
     for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) h[(sb.bz*S+dj)*n+sb.bx*S+di]+=add;
   }
   /* rivers never run dry: their beds are topped up to the river level */
-  if(rvC.length){ const lv=2+SH; for(let q=0;q<rvC.length;q++){ const c=rvC[q], tg=lv-G[c]; if(tg>0&&h[c]<tg) h[c]+=(tg-h[c])*.06; } }
+  if(!lavaPass&&rvC.length){ const lv=2+SH; for(let q=0;q<rvC.length;q++){ const c=rvC[q], tg=lv-G[c]; if(tg>0&&h[c]<tg) h[c]+=(tg-h[c])*.06; } }
   for(let c=0;c<NN;c++){ if(h[c]<.00005) h[c]=0; }
 }
 function warm(k){ for(let i=0;i<k;i++) step(); }
@@ -428,14 +486,15 @@ function warm(k){ for(let i=0;i<k;i++) step(); }
 const C=11, RD=5, FAR=C*RD-3, FOG=0xd3e6f4, FOV=72;
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ $('#fail').hidden=false; return; }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);   /* phones such as Redmi 13C: draw fewer pixels */
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,PHONE?1.25:2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.autoClear=false;
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(FOG,20,FAR);
 const camera=new THREE.PerspectiveCamera(FOV,1,.05,400); camera.rotation.order='YXZ';
 scene.add(new THREE.HemisphereLight(0xdcecff,0x7a8a70,.82));
 const sun=new THREE.DirectionalLight(0xfff3dc,.85);
-sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.bias=-.0008;
+sun.castShadow=true; sun.shadow.mapSize.set(PHONE?512:1024,PHONE?512:1024); sun.shadow.bias=-.0008;
 const shc=sun.shadow.camera; shc.left=-26;shc.right=26;shc.top=26;shc.bottom=-26;shc.near=1;shc.far=110;
 scene.add(sun,sun.target);
 
@@ -683,12 +742,12 @@ function buildChunk(cx,cz){
 
 /* ---------- water surface: one quad per wet cell ---------- */
 const NV=NN*4;
-const sPos=new Float32Array(NV*3), sNor=new Float32Array(NV*3), sDep=new Float32Array(NV), sFoam=new Float32Array(NV), sVel=new Float32Array(NV*2);
+let sPos=new Float32Array(NV*3), sNor=new Float32Array(NV*3), sDep=new Float32Array(NV), sFoam=new Float32Array(NV), sVel=new Float32Array(NV*2);
 const sIdx=new Uint32Array(NN*6);
 for(let q=0;q<NN;q++){const b=q*4;sIdx.set([b,b+1,b+2,b,b+2,b+3],q*6);}
-const sGeo=new THREE.BufferGeometry();
+let sGeo=new THREE.BufferGeometry();
 const dyn=a=>a.setUsage(THREE.DynamicDrawUsage);
-const aSP=dyn(new THREE.BufferAttribute(sPos,3)), aSN=dyn(new THREE.BufferAttribute(sNor,3)), aSD=dyn(new THREE.BufferAttribute(sDep,1)), aSF=dyn(new THREE.BufferAttribute(sFoam,1)), aSV=dyn(new THREE.BufferAttribute(sVel,2));
+let aSP=dyn(new THREE.BufferAttribute(sPos,3)), aSN=dyn(new THREE.BufferAttribute(sNor,3)), aSD=dyn(new THREE.BufferAttribute(sDep,1)), aSF=dyn(new THREE.BufferAttribute(sFoam,1)), aSV=dyn(new THREE.BufferAttribute(sVel,2));
 sGeo.setAttribute('position',aSP); sGeo.setAttribute('normal',aSN); sGeo.setAttribute('aDepth',aSD); sGeo.setAttribute('aFoam',aSF); sGeo.setAttribute('aVel',aSV);
 sGeo.setIndex(new THREE.BufferAttribute(sIdx,1));
 sGeo.setDrawRange(0,0);
@@ -749,7 +808,7 @@ const surfMat=new THREE.ShaderMaterial({
 const surface=new THREE.Mesh(sGeo,surfMat);
 surface.frustumCulled=false; surface.renderOrder=2;
 scene.add(surface);
-function setSimOffset(){ surface.position.set(OX,0,OZ); falls.position.set(OX,0,OZ); points.position.set(OX,0,OZ); }
+function setSimOffset(){ surface.position.set(OX,0,OZ); lavaSurf.position.set(OX,0,OZ); lavaFalls.position.set(OX,0,OZ); falls.position.set(OX,0,OZ); points.position.set(OX,0,OZ); }
 
 let wetCells=0;
 const gE=(c2,e0)=>{ /* neighbour eta if it is connected to the same water body, else NaN */
@@ -813,9 +872,9 @@ function buildSurface(dt){
 
 /* ---------- falling sheets over cliffs ---------- */
 const SEG=8, MAXSHEET=3000;
-const fPos=new Float32Array(MAXSHEET*SEG*6*3), fFlux=new Float32Array(MAXSHEET*SEG*6), fT=new Float32Array(MAXSHEET*SEG*6);
-const fGeo=new THREE.BufferGeometry();
-const aFP=dyn(new THREE.BufferAttribute(fPos,3)), aFF=dyn(new THREE.BufferAttribute(fFlux,1)), aFT=dyn(new THREE.BufferAttribute(fT,1));
+let fPos=new Float32Array(MAXSHEET*SEG*6*3), fFlux=new Float32Array(MAXSHEET*SEG*6), fT=new Float32Array(MAXSHEET*SEG*6);
+let fGeo=new THREE.BufferGeometry();
+let aFP=dyn(new THREE.BufferAttribute(fPos,3)), aFF=dyn(new THREE.BufferAttribute(fFlux,1)), aFT=dyn(new THREE.BufferAttribute(fT,1));
 fGeo.setAttribute('position',aFP); fGeo.setAttribute('aFlux',aFF); fGeo.setAttribute('aT',aFT);
 fGeo.setDrawRange(0,0);
 const fallMat=new THREE.ShaderMaterial({
@@ -866,7 +925,7 @@ const pMat=new THREE.ShaderMaterial({
       float d=length(gl_PointCoord-.5)*2.;
       float a=smoothstep(1.,.35,d)*vA;
       if(a<.01) discard;
-      gl_FragColor=vec4(mix(vec3(.93,.97,1.),vec3(.62,.80,1.),vT),a);
+      gl_FragColor=vec4(vT>1.5?vec3(1.,.42+.3*(1.-d),.05):mix(vec3(.93,.97,1.),vec3(.62,.80,1.),vT),a);
     }`
 });
 const points=new THREE.Points(pGeo,pMat);
@@ -883,6 +942,7 @@ function spawn(x,y,z,vx,vy,vz,life,kind,size){
   }
 }
 function spray(x,y,z,up,k){
+  if(lavaPass) return;
   for(let i=0;i<k;i++){
     const a=Math.random()*6.283, r=.4+Math.random()*1.0;
     spawn(x,y,z,Math.cos(a)*r,up*(.5+Math.random()),Math.sin(a)*r,.5+Math.random()*.5,0,.05+Math.random()*.06);
@@ -914,17 +974,17 @@ function updateParticles(dt,simDt){
     const ci=Math.floor(P.x[i]/DX), cj=Math.floor(P.z[i]/DX);
     if(ci<0||cj<0||ci>=n||cj>=n){ if(P.y[i]<gH(Math.floor(P.x[i]),Math.floor(P.z[i]))) P.life[i]=0; }
     else{
-      const c=cj*n+ci, surf=G[c]+h[c];
+      const c=cj*n+ci, surf=G[c]+Math.max(h[c],L.h[c]);
       if(P.y[i]<surf+.02){
         if(P.kind[i]!==1&&P.y[i]-P.vy[i]*dt<G[c]-.02&&P.y[i]>G[c]-.3){ P.x[i]-=P.vx[i]*dt; P.z[i]-=P.vz[i]*dt; P.vx[i]*=-.15; P.vz[i]*=-.15; }
-        else{ if(simDt>0){ if(P.kind[i]===1) h[c]+=.12; else if(P.kind[i]===2) landDrop(ci,cj,P.vy[i]); else if(P.kind[i]===3) landDrop(ci,cj,P.vy[i],BLAST_V); } P.life[i]=0; }
+        else{ if(simDt>0){ if(P.kind[i]===1) h[c]+=.12; else if(P.kind[i]===2) landDrop(ci,cj,P.vy[i]); else if(P.kind[i]===3) landDrop(ci,cj,P.vy[i],BLAST_V); } if(P.kind[i]===4) landLava(ci,cj,P.vy[i]); P.life[i]=0; }
       }
     }
     if(P.life[i]<=0){pAlpha[i]=0;pPos[i*3+1]=-100;continue;}
     pPos[i*3]=P.x[i]; pPos[i*3+1]=P.y[i]; pPos[i*3+2]=P.z[i];
     pSize[i]=P.size[i];
     pAlpha[i]=P.kind[i]===1?.55:Math.min(1,P.life[i]/.3)*.85;
-    pTint[i]=P.kind[i]>1?1:P.kind[i];
+    pTint[i]=P.kind[i]===4?2:(P.kind[i]>1?1:P.kind[i]);
   }
   aPP.needsUpdate=true; aPS.needsUpdate=true; aPA.needsUpdate=true; aPT.needsUpdate=true;
 }
@@ -1176,14 +1236,14 @@ function updateArm(dt,t){
   arm.position.set(ax,ay,az); arm.rotation.set(rx,ry,rz); arm.scale.set(1,1,1+.7*lookK);
   arm.updateMatrix();
 }
-const swing=()=>{ if(emOn) return; if(pipeBtnUse()) return; if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
+const swing=()=>{ if(emOn) return; if(pipeBtnUse()) return; if(slot===LAVA||slot===INFW){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
 
 /* ===================== inventory + bucket ===================== */
 const CAP=.8, BH=.22, BR=.115, BS=1.3;          /* capacity m3, height, inner radius, model scale */
 const SPV=.0015;                                 /* volume of one drop poured out of the bucket */
 let slot=0, lastBlock=0, bw=0, msgT=0, lastMsg='', pourHold=false, pourTimer=0, tiltK=0, wasFull=false;
-const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=12, HB_PAGE=6;
-const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
+const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=15, HB_PAGE=6, INFW=12, LAVA=13;
+const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null,null,null,null,7], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
 let shake=0, hbPage=0;
 let view3=false, emOn=false, emYaw=0, camD=0;   /* third-person view; an emote forces it and freezes where the camera looks */
 const eyeP=new THREE.Vector3(), tfw=new THREE.Vector3();
@@ -1193,12 +1253,14 @@ function say(t){ msgEl.textContent=t; msgT=3; }
 function select(i){
   slot=i; slotEls.forEach((e,k)=>e.classList.toggle('sel',k===i));
   { const sh=(id,v)=>{ const el=$(id); if(el) el.hidden=!v; };
-    sh('#brk',i!==1&&i!==SPG&&i!==FLT&&i!==PIPE); sh('#plc',i!==1&&i!==SPG&&i!==FLT&&i!==PIPE); sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
+    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA); sh('#slv',i===LAVA); infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
   hbPage=Math.floor(i/HB_PAGE); showPage();
   if(i!==SPG){ sqzHold=false; sqzTimer=0; }   /* crouching stays on whatever you hold */
   if(isBlk(i)) lastBlock=blkOf(i);
   updatePlaceUI();
-  if(i===1) say('Смотри вниз на воду — ведро опустится в неё. Потяни камеру вверх — зачерпнёшь. Тап — вылить');
+  if(i===INFW) say('Бесконечное ведро: держи «Лить» и целься камерой');
+  else if(i===LAVA) say('Ведро лавы: держи «Лить», «Убрать» — зачерпнуть. Лава + вода = обсидиан');
+  else if(i===1) say('Смотри вниз на воду — ведро опустится в неё. Потяни камеру вверх — зачерпнёшь. Тап — вылить');
   else if(i===SPG) say('Губка: нажми «Присесть» и води камерой по луже или каплям — вода впитается. «Выжать» — вылить');
   else if(i===PIPE) say('Труба: «Закрепить» — прикрепить первый конец (синий, вход с решёткой), потом второй (оранжевый, выход). Красная кнопка в середине включает насос. «Убрать» — убрать трубу');
   else if(i===FLT) say('Огниво: наведи на динамит и нажми «Поджечь» — потом беги!');
@@ -1222,7 +1284,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 /*BLK-START*/
 /* ===================== breaking and placing blocks (the world is a set of columns: break takes the top block, place adds one) ===================== */
-const inv=[0,0,0,0,0,0,3];
+const inv=[0,0,0,0,0,0,3,0];
 function updatePlaceUI(){
   const sw=$('#plcSw'); if(!sw) return;
   const t=isBlk(slot)?blkOf(slot):lastBlock, c=BT[t].top;
@@ -1263,7 +1325,7 @@ function refreshColumn(x,z,old,newH){
   const sx=x-OX, sz=z-OZ;
   if(sx>=0&&sz>=0&&sx<W&&sz<D){
     ht[sz*W+sx]=newH; setGroundBlock(sx,sz);
-    if(newH>old) for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) h[(sz*S+dj)*n+sx*S+di]=0;   /* a new block pushes the water out of its cell */
+    if(newH>old) for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) { const c=(sz*S+dj)*n+sx*S+di; h[c]=0; L.h[c]=0; }   /* a new block pushes water and lava out of its cell */
   }
   const cx=Math.floor(x/C), cz=Math.floor(z/C), lx=x-cx*C, lz=z-cz*C;
   rebuildChunk(cx,cz);
@@ -1408,7 +1470,7 @@ const selBox=new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:0
 function blockTypeAt(x,y,z){ const f=flAt(x,y,z); if(f!==undefined) return f; const t=getH(x,z), e=edits.get(x+','+z); return (e&&e.ty[y]!==undefined)?e.ty[y]:defType(y,t); }
 function updateTarget(){
   if(performance.now()<selHideUntil){ selBox.visible=false; return; }
-  const none=slot===1||slot===SPG, tr=(none||slot===FLT)?null:rayTree();
+  const none=slot===1||slot===SPG||slot===INFW||slot===LAVA, tr=(none||slot===FLT)?null:rayTree();
   if(tr){ selBox.visible=true; selBox.position.set(tr.x+.5,tr.t+tr.th/2,tr.z+.5); selBox.scale.set(.42,(tr.th+.04)/1.03,.42); return; }
   selBox.scale.set(1,1,1);
   let r=none?null:rayBlock();
@@ -1961,6 +2023,7 @@ canvas.addEventListener('pointerdown',e=>{
     if(e.button===0&&slot===1){ if(bw>.02) pourHold=true; else useBucket(); }
     else if(e.button===0&&slot===SPG){ sqzHold=true; squeezeTap(); }
     else if(e.button===0&&slot===FLT){ useFlint(); }
+    else if(e.button===0&&(slot===INFW||slot===LAVA)){ infHold=true; }
     return;
   }
   canvas.setPointerCapture(e.pointerId);
@@ -1984,7 +2047,7 @@ function endT(e){
   else if(e.type==='pointerup'&&t.moved<10&&performance.now()-t.t<350) swing();
 }
 canvas.addEventListener('pointerup',endT); canvas.addEventListener('pointercancel',endT);
-window.addEventListener('pointerup',e=>{ if(e.pointerType==='mouse'){ pourHold=false; sqzHold=false; } });
+window.addEventListener('pointerup',e=>{ if(e.pointerType==='mouse'){ pourHold=false; sqzHold=false; infHold=false; } });
 window.addEventListener('keydown',e=>{ if(!playing||typing(e)) return; keys[e.code]=1; if(e.code==='Space'||e.code.startsWith('Arrow')) e.preventDefault(); hint.classList.add('gone'); });
 window.addEventListener('keyup',e=>{ keys[e.code]=0; });
 const EMOTES=[{id:1,name:'He seems chill?',ic:'😎'}];
@@ -2030,8 +2093,8 @@ const jb=$('#jump');
 jb.addEventListener('pointerdown',e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); jumpBtn=true; hint.classList.add('gone'); });
 ['pointerup','pointercancel'].forEach(ev=>jb.addEventListener(ev,()=>{ jumpBtn=false; }));
 /* break / place buttons: act at once, then repeat while held */
-function doBreak(){ if(emOn) return; if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1) return; if(swingT<0) swingT=0; net.sw++; breakBlock(); }
-function doPlace(){ if(emOn) return; if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===1||slot===SPG||slot===FLT) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
+function doBreak(){ if(emOn) return; if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
+function doPlace(){ if(emOn) return; if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
 function holdBtn(el,fn){
   let tm=0;
   const stop=()=>{ clearInterval(tm); tm=0; el.classList.remove('on'); };
@@ -2064,6 +2127,171 @@ document.addEventListener('fullscreenchange',fsSync); document.addEventListener(
 window.addEventListener('keydown',e=>{ if(e.code==='KeyF'&&!e.repeat&&!typing(e)) toggleFS(); });
 const rainBtn=$('#rainBtn');
 rainBtn.addEventListener('click',()=>{ rain=!rain; rainBtn.setAttribute('aria-pressed',rain?'true':'false'); net.event('rain',{on:rain}); });
+
+
+/*LAVA-START*/
+/* ===================== infinite water bucket ===================== */
+let infHold=false, infBurst=0, infAcc=0, infN=0, infSent=0;
+const infDir=new THREE.Vector3();
+function updateInf(dt,now){
+  infBurst=Math.max(0,infBurst-dt);
+  const lv=slot===LAVA;
+  if(!(infHold||infBurst>0)||(slot!==INFW&&!lv)||emOn||!playing){ infAcc=0; infN=0; infBurst=0; return; }
+  camera.getWorldDirection(infDir);
+  const d=infDir, x=eyeP.x+d.x*.6, z=eyeP.z+d.z*.6, y=Math.max(eyeP.y+d.y*.6-.2,surfAt(x-OX,z-OZ)+.08);
+  const vx=d.x*4.5, vy=d.y*4.5+.6, vz=d.z*4.5;
+  infAcc+=dt*24;   /* big drops: much cheaper for a phone than the fine spray of the ordinary bucket */
+  while(infAcc>=1){ infAcc--; infN++; infDrop(x,y,z,vx,vy,vz,lv); }
+  if(net.on&&infN&&now-infSent>150){ net.event('inf',{x:r2(x),y:r2(y),z:r2(z),vx:r2(vx),vy:r2(vy),vz:r2(vz),n:infN,lv:lv?1:0}); infN=0; infSent=now; }
+}
+function infDrop(x,y,z,vx,vy,vz,lv){
+  const j=()=>(Math.random()-.5)*.35;
+  if(lv) lavaOn=true;
+  spawn(x-OX+j()*.2,y,z-OZ+j()*.2,vx+j(),vy+j(),vz+j(),3,lv?4:3,.09+Math.random()*.05);
+}
+function onInf(p){
+  if(!p||![p.x,p.y,p.z,p.vx,p.vy,p.vz].every(fin)) return;
+  const k=clamp(p.n|0,0,12), c=v=>clamp(v,-8,8);
+  for(let i=0;i<k;i++) infDrop(p.x,p.y,p.z,c(p.vx),c(p.vy),c(p.vz),!!p.lv);
+}
+
+/* ===================== lava: a second fluid that runs through the very same code as water ===================== */
+const OBS=7;
+const mkGeo=(attrs,idx)=>{ const g=new THREE.BufferGeometry(); for(const [nm,a] of attrs) g.setAttribute(nm,a); if(idx) g.setIndex(idx); g.setDrawRange(0,0); return g; };
+const L=(()=>{
+  const F=m=>new Float32Array(m);
+  const o={h:F(NN),u:F(UN),w:F(UN),fu:F(UN),fw:F(UN),fo:F(NN),
+    sPos:F(NV*3),sNor:F(NV*3),sDep:F(NV),sFoam:F(NV),sVel:F(NV*2),fPos:F(MAXSHEET*SEG*18),fFlux:F(MAXSHEET*SEG*6),fT:F(MAXSHEET*SEG*6)};
+  const A=(a,k)=>dyn(new THREE.BufferAttribute(a,k));
+  o.aSP=A(o.sPos,3); o.aSN=A(o.sNor,3); o.aSD=A(o.sDep,1); o.aSF=A(o.sFoam,1); o.aSV=A(o.sVel,2);
+  o.aFP=A(o.fPos,3); o.aFF=A(o.fFlux,1); o.aFT=A(o.fT,1);
+  o.sGeo=mkGeo([['position',o.aSP],['normal',o.aSN],['aDepth',o.aSD],['aFoam',o.aSF],['aVel',o.aSV]],new THREE.BufferAttribute(sIdx,1));
+  o.fGeo=mkGeo([['position',o.aFP],['aFlux',o.aFF],['aT',o.aFT]]);
+  return o;
+})();
+/* exchange the water arrays with the lava arrays; calling it twice puts everything back */
+function swapLava(){
+  [h,L.h]=[L.h,h]; [u,L.u]=[L.u,u]; [w,L.w]=[L.w,w]; [fu,L.fu]=[L.fu,fu]; [fw,L.fw]=[L.fw,fw]; [fo,L.fo]=[L.fo,fo];
+  [sPos,L.sPos]=[L.sPos,sPos]; [sNor,L.sNor]=[L.sNor,sNor]; [sDep,L.sDep]=[L.sDep,sDep]; [sFoam,L.sFoam]=[L.sFoam,sFoam]; [sVel,L.sVel]=[L.sVel,sVel];
+  [aSP,L.aSP]=[L.aSP,aSP]; [aSN,L.aSN]=[L.aSN,aSN]; [aSD,L.aSD]=[L.aSD,aSD]; [aSF,L.aSF]=[L.aSF,aSF]; [aSV,L.aSV]=[L.aSV,aSV]; [sGeo,L.sGeo]=[L.sGeo,sGeo];
+  [fPos,L.fPos]=[L.fPos,fPos]; [fFlux,L.fFlux]=[L.fFlux,fFlux]; [fT,L.fT]=[L.fT,fT]; [aFP,L.aFP]=[L.aFP,aFP]; [aFF,L.aFF]=[L.aFF,aFF]; [aFT,L.aFT]=[L.aFT,aFT]; [fGeo,L.fGeo]=[L.fGeo,fGeo];
+  lavaPass=!lavaPass;
+}
+function withLava(fn){ swapLava(); try{ fn(); }finally{ swapLava(); } }
+
+const lavaCache=new Map();
+let lavaOn=false, lavaT=0, lavaWarn=0;
+function resetLava(){ for(const a of [L.h,L.u,L.w,L.fu,L.fw,L.fo]) a.fill(0); lavaCache.clear(); lavaOn=false; }
+/* the window moves by (dx,dz) blocks: called before OX/OZ change */
+function shiftLava(dx,dz){
+  for(let bz=0;bz<D;bz++)for(let bx=0;bx<W;bx++){
+    if(bx-dx>=0&&bx-dx<W&&bz-dz>=0&&bz-dz<D) continue;
+    const a=new Float32Array(S*S); let any=false;
+    for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++){ const v=L.h[(bz*S+dj)*n+bx*S+di]; a[dj*S+di]=v; if(v>0) any=true; }
+    if(any) lavaCache.set((OX+bx)+','+(OZ+bz),a);
+  }
+  shift2(L.h,n,n,dx*S,dz*S); shift2(L.fo,n,n,dx*S,dz*S); shift2(L.u,n+1,n,dx*S,dz*S); shift2(L.w,n,n+1,dx*S,dz*S);
+  L.fu.fill(0); L.fw.fill(0);
+  for(const [key,a] of lavaCache){
+    const p=key.split(','), bx=+p[0]-OX-dx, bz=+p[1]-OZ-dz;
+    if(bx<0||bz<0||bx>=W||bz>=D) continue;
+    for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) L.h[(bz*S+dj)*n+bx*S+di]=a[dj*S+di];
+    lavaCache.delete(key); lavaOn=true;
+  }
+}
+function landLava(ci,cj,vy){ lavaOn=true; withLava(()=>landDrop(ci,cj,vy,BLAST_V)); }
+
+/* scoop lava up around the point under the crosshair */
+function scoopAt(x,z){
+  const sx=x-OX, sz=z-OZ, R=1.1; let got=0;
+  for(let j=Math.max(0,Math.floor((sz-R)/DX));j<=Math.min(n-1,Math.floor((sz+R)/DX));j++)
+    for(let i=Math.max(0,Math.floor((sx-R)/DX));i<=Math.min(n-1,Math.floor((sx+R)/DX));i++)
+      if(Math.hypot((i+.5)*DX-sx,(j+.5)*DX-sz)<R){ const c=j*n+i; got+=L.h[c]; L.h[c]=0; }
+  return got;
+}
+function scoopLava(){
+  if(emOn) return;
+  camera.getWorldDirection(infDir);
+  for(let d=.3;d<=REACH;d+=.1){
+    const x=eyeP.x+infDir.x*d, y=eyeP.y+infDir.y*d, z=eyeP.z+infDir.z*d, c=cellAt(x,z);
+    if((c>=0&&L.h[c]>.001&&y<=G[c]+L.h[c]+.05)||y<getH(Math.floor(x),Math.floor(z))){
+      if(scoopAt(x,z)>0){ say('Лава зачерпнута'); net.event('scoop',{x:r2(x),z:r2(z)}); } else say('Тут нет лавы');
+      return;
+    }
+  }
+  say('Наведи на лаву');
+}
+function onScoop(p){ if(p&&fin(p.x)&&fin(p.z)) scoopAt(p.x,p.z); }
+
+/* lava that touches water sets: a block of obsidian where there was enough lava, a thin film just goes out */
+const OBS_MIN=.06;   /* m3 of lava in one block column needed for a whole block */
+function wetNear(c){
+  const i=c%n, j=(c-i)/n, top=G[c]+L.h[c];
+  for(const k of [c,i>0?c-1:c,i<n-1?c+1:c,j>0?c-n:c,j<n-1?c+n:c]) if(h[k]>.02&&G[k]+h[k]>G[c]+.01&&G[k]<top+.6) return true;
+  return false;
+}
+function coolLava(){
+  let made=0, any=false;
+  for(let bz=0;bz<D;bz++)for(let bx=0;bx<W;bx++){
+    let vol=0, hit=false;
+    for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++){
+      const c=(bz*S+dj)*n+bx*S+di, v=L.h[c]; if(v<=.001) continue;
+      vol+=v*DX*DX; any=true; if(!hit&&wetNear(c)) hit=true;
+    }
+    if(!hit) continue;
+    const x=OX+bx, z=OZ+bz, top=getH(x,z);
+    if(vol>=OBS_MIN&&made<3&&top<MAXH&&flAt(x,top,z)===undefined){
+      made++;
+      if(Math.abs(pl.x-(x+.5))<.8&&Math.abs(pl.z-(z+.5))<.8&&pl.y<top+1&&pl.y+1.8>top) pl.y=top+1;   /* do not trap the player inside the new block */
+      applyEdit(x,z,top+1,OBS); spray(bx+.5,top+1,bz+.5,2,8);
+    }else if(vol<OBS_MIN) for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) L.h[(bz*S+dj)*n+bx*S+di]=0;
+  }
+  lavaOn=any;
+}
+
+/* looks: the same geometry as water, painted as molten rock */
+const lavaVS=`attribute float aDepth; attribute float aFoam; attribute vec2 aVel;
+  varying vec3 vW; varying float vF; varying vec2 vV;
+  void main(){ vF=aFoam; vV=aVel; vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`;
+const lavaNoise=`precision highp float; uniform float uTime;
+  float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+  vec3 molten(float k){ vec3 c=mix(vec3(.55,.08,.01),vec3(1.,.36,.02),smoothstep(.25,.6,k)); return mix(c,vec3(1.,.82,.2),smoothstep(.62,.9,k)); }`;
+const lavaSurf=new THREE.Mesh(L.sGeo,new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,vertexShader:lavaVS,fragmentShader:lavaNoise+`
+  varying vec3 vW; varying float vF; varying vec2 vV;
+  void main(){ vec2 p=vW.xz-vV*fract(uTime*.12)*.6;
+    float k=vn(p*2.2+vec2(uTime*.12,-uTime*.09))*.65+vn(p*6.-vec2(uTime*.2))*.35;
+    gl_FragColor=vec4(molten(k+vF*.3),1.); }`}));
+const lavaFalls=new THREE.Mesh(L.fGeo,new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,
+  vertexShader:`varying vec3 vW; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader:lavaNoise+`
+  varying vec3 vW;
+  void main(){ float k=vn(vec2((vW.x+vW.z)*4.,vW.y*2.+uTime*1.1)); gl_FragColor=vec4(molten(k),1.); }`}));
+lavaSurf.frustumCulled=false; lavaFalls.frustumCulled=false; scene.add(lavaSurf,lavaFalls);
+
+/* the bucket in the hand */
+const lbk=new THREE.Group(); lbk.visible=false; hRoot.add(lbk);
+const lbkFill=new THREE.MeshBasicMaterial({color:0x3aa7e8,side:THREE.DoubleSide});
+{ const body=new THREE.Mesh(new THREE.CylinderGeometry(.1,.08,.17,16,1,true),metal), top=new THREE.Mesh(new THREE.CircleGeometry(.095,16),lbkFill);
+  top.rotation.x=-Math.PI/2; top.position.y=.065; lbk.add(body,top); }
+function updateLava(dt,t){
+  lbk.visible=slot===INFW||slot===LAVA;
+  if(lbk.visible){ lbkFill.color.setHex(slot===LAVA?0xff6a10:0x3aa7e8); lbk.position.set(0,0,-.78).applyMatrix4(arm.matrix); lbk.position.y+=.1; lbk.rotation.set(.35+(infHold?-.7:0),0,0); }
+  lavaT+=dt; if(lavaT>=.25){ lavaT=0; if(lavaOn) coolLava(); }
+  lavaWarn=Math.max(0,lavaWarn-dt);
+  const c=cellAt(pl.x,pl.z);
+  if(c>=0&&L.h[c]>.05&&pl.y<G[c]+L.h[c]){
+    const slow=Math.exp(-6*dt); pl.vx*=slow; pl.vz*=slow;
+    if(!lavaWarn){ say('Горячо! Выбирайся из лавы'); lavaWarn=3; }
+  }
+}
+$('#slv').addEventListener('pointerdown',e=>{ e.preventDefault(); hint.classList.add('gone'); scoopLava(); });
+for(const id of ['#pwa','#plv']){ const b=$(id), stop=()=>{ infHold=false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); hint.classList.add('gone'); try{b.setPointerCapture(e.pointerId);}catch(_){} b.classList.add('on'); infHold=true; });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('contextmenu',e=>e.preventDefault()); }
+/*LAVA-END*/
 
 /*MP-START*/
 /* ===================== menu, skins, multiplayer (Supabase) ===================== */
@@ -2366,7 +2594,7 @@ function poseCore(r,dt,t){
     if(r.slot===1) ra=1.05+Math.sin(t*2)*.02; else if(r.slot>=2) ra=.55;
     if(r.swT>=0){ if(!r.own){ r.swT+=dt/.32; if(r.swT>=1) r.swT=-1; } if(r.swT>=0) ra+=Math.sin(r.swT*Math.PI)*1.5; }
     av.rarm.rotation.x=ra+.4*ck;
-    av.bucketM.visible=r.slot===1; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT;
+    av.bucketM.visible=r.slot===1||r.slot===INFW||r.slot===LAVA; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT;
     if(isBlk(r.slot)){ const c=BT[blkOf(r.slot)].top; av.blockM.material.color.setRGB(c[0],c[1],c[2]); }
     else if(r.slot===1) av.bucketM.rotation.x=r.tk*1.7;
   av.head.rotation.y=0; av.head.rotation.z=0; av.rarm.rotation.z=0; av.larm.rotation.z=0; av.rleg.rotation.z=0; av.lleg.rotation.z=0;
@@ -2760,7 +2988,7 @@ function onState(p){
   if(!fin(p.x)||!fin(p.y)||!fin(p.z)||!fin(p.a)||!fin(p.p)) return;
   let r=net.players.get(p.i); if(!r) r=addRemote(p.i);
   r.seen=performance.now();
-  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,10); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1; r.em=(p.e|0)===1?1:0;
+  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1; r.em=(p.e|0)===1?1:0;
   if(!r.hasPos){ r.x=p.x; r.y=p.y; r.z=p.z; r.yaw=p.a; r.pitch=p.p; r.sw=p.w|0; r.hasPos=true; }
   else if((p.w|0)!==r.sw){ r.sw=p.w|0; r.swT=0; }
   if(p.po) applyPour(p.po);
@@ -2867,6 +3095,8 @@ async function enterRoom(room){
     .on('broadcast',{event:'col'},m=>onCol(m.payload))
     .on('broadcast',{event:'brk'},m=>onBrk(m.payload))
     .on('broadcast',{event:'rain'},m=>onRain(m.payload))
+    .on('broadcast',{event:'inf'},m=>onInf(m.payload))
+    .on('broadcast',{event:'scoop'},m=>onScoop(m.payload))
     .on('broadcast',{event:'tnt'},m=>onTnt(m.payload))
     .on('broadcast',{event:'pipe'},m=>onPipe(m.payload))
     .on('broadcast',{event:'pipes'},m=>onPipes(m.payload))
@@ -2888,8 +3118,9 @@ let scrBack='sMain', roomPoll=0, busy=false;
 const setStatus=t=>{ $('#mStatus').textContent=t||''; };
 const errText=e=>(e&&e.message)?String(e.message).slice(0,140):'Ошибка сети';
 function showScreen(id){
+  menu.dataset.s=id;
   qa('#menu .scr').forEach(s=>{ s.hidden=s.id!==id; });
-  mTitle.textContent={sMain:'Вода 3D',sMulti:'Мультиплеер',sSkin:'Скин',sPause:'Меню'}[id]||'Вода 3D';
+  mTitle.textContent={sMain:'FLOWCRAFT',sMulti:'Мультиплеер',sSkin:'Скин',sPause:'Меню'}[id]||'FLOWCRAFT';
   clearInterval(roomPoll); roomPoll=0;
   if(id==='sMulti'){ setStatus(''); refreshRooms(); roomPoll=setInterval(refreshRooms,5000); }
   if(id==='sSkin') drawSkinUI();
@@ -2897,7 +3128,7 @@ function showScreen(id){
   if(id==='sPause') fillPause();
 }
 function openMenu(pause){
-  playing=false; for(const k in keys) keys[k]=0; stick.x=stick.y=0; jumpBtn=false; pourHold=false;
+  playing=false; infHold=false; for(const k in keys) keys[k]=0; stick.x=stick.y=0; jumpBtn=false; pourHold=false;
   try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(_){}
   menu.hidden=false; showScreen(pause?'sPause':'sMain');
 }
@@ -3030,9 +3261,9 @@ function frame(now){
   if(!playing) pl.yaw+=fdt*.07;   /* the menu shows the world slowly turning */
   movePlayer(fdt); playerWater(fdt);
   acc+=fdt; let steps=0;
-  while(acc>=DT&&steps<8){ step(); acc-=DT; steps++; }
+  while(acc>=DT&&steps<8){ step(); if(lavaOn) withLava(step); acc-=DT; steps++; }
   if(steps===8) acc=0;
-  buildSurface(fdt); buildFalls(fdt); updateParticles(fdt,fdt);
+  buildSurface(fdt); buildFalls(fdt); if(lavaOn) withLava(()=>{ buildSurface(fdt); buildFalls(fdt); }); lavaSurf.visible=lavaFalls.visible=lavaOn; updateParticles(fdt,fdt);
   uniforms.uTime.value=now/1000;
   const bob=pl.ground?Math.sin(pl.phase*2)*.03*pl.k:0;
   dip*=Math.exp(-9*fdt);
@@ -3060,7 +3291,7 @@ function frame(now){
     scene.fog.color.set(under?0x2a7fa8:FOG); scene.fog.near=under?.5:20; scene.fog.far=under?16:FAR;
   }
   updateChunks(now); updateArm(fdt,now/1000); updateBucket(fdt,now/1000); armWorld(fdt,now/1000);
-  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); netTick(now);
+  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); netTick(now);
   if(++fr%12===0){
     let s=0; for(let i=0;i<NN;i++) s+=h[i];
     volEl.textContent=Math.round(s*DX*DX).toLocaleString('ru-RU'); cnEl.textContent=chunks.size;
