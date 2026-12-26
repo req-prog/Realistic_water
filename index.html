@@ -136,9 +136,14 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 .apl{margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.18);border-radius:12px;text-align:left}
 .apl .chk{margin-top:6px}
 .apl .two{margin-top:8px}
+#uo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;background:radial-gradient(ellipse at center,rgba(235,228,200,.55),rgba(168,158,122,.9))}
+#run{right:calc(max(18px,env(safe-area-inset-right)) + 172px);bottom:calc(env(safe-area-inset-bottom,0px) + 97px)}
+#run[aria-pressed="true"]{background:#2fb8ee}
+.chk[hidden]{display:none}
+#eat{right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}
 </style></head><body>
 <canvas id="c" aria-label="Мир от первого лица"></canvas>
-<div id="uw"></div><div id="ul"></div><div id="xh"></div>
+<div id="uw"></div><div id="ul"></div><div id="uo"></div><div id="xh"></div>
 <div id="fail" hidden>Не удалось запустить 3D. Откройте страницу в браузере с поддержкой WebGL.</div>
 <div class="badge"><h1>FLOWCRAFT</h1><p>чанков <b id="cn">0</b> · воды <b id="vol">0</b> м³</p></div>
 <button class="pill" id="rainBtn" aria-pressed="false">Дождь</button>
@@ -152,11 +157,13 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <button class="act" id="pbk" hidden aria-label="Убрать трубу"><span class="ic">✖</span>Убрать</button>
 <button class="act" id="ppl" hidden aria-label="Закрепить конец трубы"><span class="ic" id="pplIc">🔩</span><span id="pplTx">Закрепить</span></button>
 <button class="act" id="sqz" hidden aria-label="Выжать"><span class="ic">💧</span>Выжать</button>
+<button class="act" id="run" aria-label="Бег" aria-pressed="false"><span class="ic">🏃</span>Бег</button>
 <button class="act" id="crh" aria-label="Присесть"><span class="ic">🧎</span>Присесть</button>
 <button class="act" id="ign" hidden aria-label="Поджечь"><span class="ic">🔥</span>Поджечь</button>
 <button class="act" id="crf" hidden aria-label="Создать динамит"><span class="ic">🧨</span>Создать</button>
 <button class="act" id="pwa" hidden aria-label="Лить воду"><span class="ic">💦</span>Лить</button>
 <button class="act" id="plv" hidden aria-label="Вылить лаву"><span class="ic">🌋</span>Лить</button>
+<button class="act" id="eat" hidden aria-label="Съесть печеньку"><span class="ic">🍪</span>Есть</button>
 <button class="act" id="slv" hidden aria-label="Зачерпнуть лаву"><span class="ic">🪣</span>Убрать</button>
 <div id="msg"></div>
 <div id="hp" hidden></div>
@@ -175,6 +182,7 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <label class="lbl" for="nameIn">Имя игрока</label>
 <input class="fld" id="nameIn" maxlength="16" placeholder="Ваше имя" autocomplete="off" aria-label="Ваше имя">
 <label class="chk"><input type="checkbox" id="solRiv" checked>Речки в мире</label>
+<label class="chk"><input type="checkbox" id="solFlat">Плоский мир (без деревьев и построек)</label>
 <button class="mb big pri" id="bSolo"><span class="bi">▶</span><span class="bt"><b>Одиночная игра</b><small>Свой мир без ограничений</small></span></button>
 <button class="mb big lav" id="bMulti"><span class="bi">👥</span><span class="bt"><b>Мультиплеер</b><small>Играй с друзьями, до 10 человек</small></span></button>
 <div class="two"><button class="mb" id="bSkin"><canvas id="mini" width="32" height="64" style="width:16px;height:32px"></canvas>Скин</button>
@@ -200,6 +208,7 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <button class="mb big" id="gFast" aria-pressed="false"><span class="bi">⚡</span><span class="bt"><b>Быстрая</b><small>Оптимизированная, меньше лагов</small></span></button>
 <button class="mb big" id="gOld" aria-pressed="false"><span class="bi">✨</span><span class="bt"><b>Как раньше</b><small>Графика прошлой версии</small></span></button>
 <p class="note">Меняется сразу. Только сглаживание на телефоне переключится после перезапуска игры. На компьютере режимы почти не отличаются.</p>
+<label class="chk" id="infRow"><input type="checkbox" id="infB">Бесконечные блоки</label>
 <label class="chk"><input type="checkbox" id="isR13">У меня Redmi 13C</label>
 <div id="r13Box" hidden>
 <label class="lbl" for="fillSpd">Скорость бесконечного ведра: <b id="fillVal"></b></label>
@@ -238,7 +247,7 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 </div>
 
 <div id="skAsk" hidden role="dialog" aria-modal="true" aria-labelledby="skAskT"><div class="askbox"><b id="skAskT">Это скин Майнкрафта?</b><p>«Да» — готовый скин 64×64, всё как обычно. «Нет» — это просто фото: оно останется чётким, без пикселей, и его увидят все игроки.</p><button class="mb pri" id="skYes">Да, это скин</button><button class="mb" id="skNo">Нет, это фото</button><button class="mb" id="skCancel">Отмена</button></div></div>
-<div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="slot" data-s="12" aria-label="Бесконечное ведро воды"><span>🪣</span><em>∞</em></button><button class="slot" data-s="13" aria-label="Ведро лавы"><span>🌋</span><em>∞</em></button><button class="slot" data-s="14" aria-label="Обсидиан"><span class="sw" style="--c:#2a1a42"></span><em>0</em></button><button class="slot" data-s="15" aria-label="Неньютоновская жидкость"><span>🥣</span><em>∞</em></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
+<div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="slot" data-s="12" aria-label="Бесконечное ведро воды"><span>🪣</span><em>∞</em></button><button class="slot" data-s="13" aria-label="Ведро лавы"><span>🌋</span><em>∞</em></button><button class="slot" data-s="14" aria-label="Обсидиан"><span class="sw" style="--c:#2a1a42"></span><em>0</em></button><button class="slot" data-s="15" aria-label="Неньютоновская жидкость"><span>🥣</span><em>∞</em></button><button class="slot" data-s="16" aria-label="Кирпич"><span class="sw" style="--c:#a8432f"></span><em>0</em></button><button class="slot" data-s="17" aria-label="Доски"><span class="sw" style="--c:#c8934e"></span><em>0</em></button><button class="slot" data-s="18" aria-label="Булыжник"><span class="sw" style="--c:#6f6f6b"></span><em>0</em></button><button class="slot" data-s="19" aria-label="Золото"><span class="sw" style="--c:#f5c72e"></span><em>0</em></button><button class="slot" data-s="20" aria-label="Железо"><span class="sw" style="--c:#d6dade"></span><em>0</em></button><button class="slot" data-s="21" aria-label="Алмаз"><span class="sw" style="--c:#4fe0d8"></span><em>0</em></button><button class="slot" data-s="22" aria-label="Изумруд"><span class="sw" style="--c:#27b85a"></span><em>0</em></button><button class="slot" data-s="23" aria-label="Красная шерсть"><span class="sw" style="--c:#cf2a2a"></span><em>0</em></button><button class="slot" data-s="24" aria-label="Синяя шерсть"><span class="sw" style="--c:#2e55c9"></span><em>0</em></button><button class="slot" data-s="25" aria-label="Аметист"><span class="sw" style="--c:#9b5fd0"></span><em>0</em></button><button class="slot" data-s="26" aria-label="Чёрная шерсть"><span class="sw" style="--c:#18181a"></span><em>0</em></button><button class="slot" data-s="27" aria-label="Печенька"><span>🍪</span><em>∞</em></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
 <script>
 /* FLOWCRAFT logo: block letters, "FLOW" is water and "CRAFT" is lava */
 (function(){
@@ -281,10 +290,22 @@ const BT=[
   {name:'Снег',  top:[.95,.97,1],   side:[.95,.97,1]},
   {name:'Древесина', top:[.74,.54,.31], side:[.66,.47,.26]},
   {name:'Динамит', top:[.93,.9,.8], side:[.8,.16,.12]},
-  {name:'Обсидиан', top:[.17,.1,.27], side:[.12,.07,.2]}];
+  {name:'Обсидиан', top:[.17,.1,.27], side:[.12,.07,.2]},
+  {name:'Кирпич', top:[0.66,0.26,0.18], side:[0.66,0.26,0.18]},
+  {name:'Доски', top:[0.78,0.58,0.31], side:[0.78,0.58,0.31]},
+  {name:'Булыжник', top:[0.44,0.44,0.42], side:[0.44,0.44,0.42]},
+  {name:'Золото', top:[0.96,0.78,0.18], side:[0.96,0.78,0.18]},
+  {name:'Железо', top:[0.84,0.85,0.87], side:[0.84,0.85,0.87]},
+  {name:'Алмаз', top:[0.31,0.88,0.85], side:[0.31,0.88,0.85]},
+  {name:'Изумруд', top:[0.15,0.72,0.35], side:[0.15,0.72,0.35]},
+  {name:'Красная шерсть', top:[0.81,0.16,0.16], side:[0.81,0.16,0.16]},
+  {name:'Синяя шерсть', top:[0.18,0.33,0.79], side:[0.18,0.33,0.79]},
+  {name:'Аметист', top:[0.61,0.37,0.82], side:[0.61,0.37,0.82]},
+  {name:'Чёрная шерсть', top:[0.09,0.09,0.10], side:[0.09,0.09,0.10]}];
 const edits=new Map();               /* "x,z" -> {h: new column height, ty: {y: block type placed by the player}} */
 const DEEP=16, MAXH=40+DEEP;   /* the ground is lifted by SH blocks of rock, so you can dig DEEP blocks lower than before (SH=0 only in old rooms) */
-let SH=DEEP, riversOn=true, worldSH=-1, worldRivers=null;
+let SH=DEEP, riversOn=true, worldSH=-1, worldRivers=null, flatW=false, worldFlat=false;
+const FLAT_H=3;   /* flat world: grass on two layers of dirt and stone */
 const wcache=new Map();              /* water left behind in blocks outside the window (frozen until you come back) */
 const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 let HQ=false; try{ HQ=localStorage.getItem('w3d_hq')==='1'; }catch(_){}   /* setting: the graphics of the previous version */
@@ -332,6 +353,7 @@ function setGroundBlock(bx,bz){
 const gWst=new Float32Array(n), gEst=new Float32Array(n), gNth=new Float32Array(n), gSth=new Float32Array(n);  /* ground just outside the domain edges */
 function worldHeight(x,z){
   if(edits.size){ const e=edits.get(x+','+z); if(e) return e.h; }
+  if(flatW) return FLAT_H+SH;
   const lx=x-PAD, lz=z-PAD;
   return ((lx>=0&&lz>=0&&lx<W0&&lz<D0)?terrainHeight(lx,lz):noiseH(lx,lz))+SH;
 }
@@ -343,6 +365,7 @@ function windowTerrain(){
 }
 /* water a block starts with: the lakes and the tank of the hand-built arena (wx,wz = world position of the cell) */
 function initDepth(wx,wz,g){
+  if(flatW) return 0;   /* no lakes and no tank */
   let L=0;
   for(const [cx,cz,r] of LAKES) if(Math.hypot(wx-PAD-cx,wz-PAD-cz)<r+1.5) L=2;
   const lbx=Math.floor(wx)-PAD, lbz=Math.floor(wz)-PAD;
@@ -360,7 +383,7 @@ function fillBlockWater(bx,bz){
   }
 }
 function buildWorld(){
-  worldSH=SH; worldRivers=riversOn;
+  worldSH=SH; worldRivers=riversOn; worldFlat=flatW;
   OX=clampO(Math.floor(pl.x)-(W>>1)); OZ=clampO(Math.floor(pl.z)-(D>>1));
   wcache.clear();
   windowTerrain();
@@ -675,6 +698,7 @@ function treeSpot(x,z){
 }
 const treeH=(x,z)=>3+Math.floor(hs(x*2.3+9.1,z*3.1+4.7)*2);
 function hasTreeAt(x,z){
+  if(flatW) return false;
   if(!treeSpot(x,z)||edits.has(x+','+z)) return false;
   const t=getH(x,z)-SH; return t>=3&&t<=9;
 }
@@ -1156,7 +1180,7 @@ function treeBlocks(px,py,pz){   /* is the player's body inside a trunk? (trunk 
 const cellS=(x,z)=>{const i=Math.floor(x/DX),j=Math.floor(z/DX);return(i<0||j<0||i>=n||j>=n)?-1:j*n+i;};   /* window coordinates */
 const cellAt=(x,z)=>cellS(x-OX,z-OZ);   /* world coordinates */
 const keys={}, stick={x:0,y:0};
-let jumpBtn=false, dip=0, swingT=-1;
+let runTog=false, jumpBtn=false, dip=0, swingT=-1;
 
 function movePlayer(dt){
   const c=cellAt(pl.x,pl.z);
@@ -1166,7 +1190,7 @@ function movePlayer(dt){
   let mx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+stick.x;
   let mz=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)-stick.y;
   const len=Math.hypot(mx,mz); if(len>1){mx/=len;mz/=len;}
-  pl.sprint=(!!(keys.ShiftLeft||keys.ShiftRight)||len>.92&&stick.x*stick.x+stick.y*stick.y>.85)&&crouchK<.3;
+  pl.sprint=(runTog||!!(keys.ShiftLeft||keys.ShiftRight)||len>.92&&stick.x*stick.x+stick.y*stick.y>.85)&&crouchK<.3;
   const sp=(pl.sprint?5.8:4.3)*(1-.45*clamp(imm,0,1))*(1-.5*crouchK);
   const fx=-Math.sin(pl.yaw), fz=-Math.cos(pl.yaw), rx=Math.cos(pl.yaw), rz=-Math.sin(pl.yaw);
   const wx=(fx*mz+rx*mx)*sp, wz=(fz*mz+rz*mx)*sp;
@@ -1293,14 +1317,14 @@ function updateArm(dt,t){
   arm.position.set(ax,ay,az); arm.rotation.set(rx,ry,rz); arm.scale.set(1,1,1+.7*lookK);
   arm.updateMatrix();
 }
-const swing=()=>{ if(pipeBtnUse()||punch()) return; if(slot===LAVA||slot===INFW||slot===OOB){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
+const swing=()=>{ if(pipeBtnUse()||punch()) return; if(slot===COOKIE){ eatCookie(); return; } if(slot===LAVA||slot===INFW||slot===OOB){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
 
 /* ===================== inventory + bucket ===================== */
 const CAP=.8, BH=.22, BR=.115, BS=1.3;          /* capacity m3, height, inner radius, model scale */
 const SPV=.0015;                                 /* volume of one drop poured out of the bucket */
 let slot=0, lastBlock=0, bw=0, msgT=0, lastMsg='', pourHold=false, pourTimer=0, tiltK=0, wasFull=false;
-const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=16, HB_PAGE=6, INFW=12, LAVA=13, OOB=15;
-const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null,null,null,null,7,null], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
+const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=28, HB_PAGE=6, INFW=12, LAVA=13, OOB=15;
+const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null,null,null,null,7,null,8,9,10,11,12,13,14,15,16,17,18,null], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
 let shake=0, hbPage=0;
 let view3=false, camD=0;   /* third-person view */
 const eyeP=new THREE.Vector3(), tfw=new THREE.Vector3();
@@ -1312,13 +1336,14 @@ function select(i){
   if((i===INFW||i===LAVA||i===OOB)&&!unlocked){ askPw(i); return; }
   slot=i; slotEls.forEach((e,k)=>e.classList.toggle('sel',k===i));
   { const sh=(id,v)=>{ const el=$(id); if(el) el.hidden=!v; };
-    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA||i===OOB; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA||i===OOB); sh('#slv',i===LAVA||i===OOB); { const ic=document.querySelector('#plv .ic'); if(ic) ic.textContent=i===OOB?'🥣':'🌋'; } infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
+    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA||i===OOB||i===COOKIE; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA||i===OOB); sh('#eat',i===COOKIE); if(i!==COOKIE) eatT=-1; sh('#slv',i===LAVA||i===OOB); { const ic=document.querySelector('#plv .ic'); if(ic) ic.textContent=i===OOB?'🥣':'🌋'; } infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
   hbPage=Math.floor(i/HB_PAGE); showPage();
   if(i!==SPG){ sqzHold=false; sqzTimer=0; }   /* crouching stays on whatever you hold */
   if(isBlk(i)) lastBlock=blkOf(i);
   updatePlaceUI();
   if(i===INFW) say('Бесконечное ведро: держи «Лить» и целься камерой');
   else if(i===OOB) say('Неньютоновская жидкость: беги по ней — держит, стой — утонешь');
+  else if(i===COOKIE) say('Печенька: тап или «Есть»'+(surv()?' — лечит 2 сердца':''));
   else if(i===LAVA) say('Ведро лавы: держи «Лить», «Убрать» — зачерпнуть. Лава + вода = обсидиан');
   else if(i===1) say('Смотри вниз на воду — ведро опустится в неё. Потяни камеру вверх — зачерпнёшь. Тап — вылить');
   else if(i===SPG) say('Губка: нажми «Присесть» и води камерой по луже или каплям — вода впитается. «Выжать» — вылить');
@@ -1344,15 +1369,17 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 /*BLK-START*/
 /* ===================== breaking and placing blocks (the world is a set of columns: break takes the top block, place adds one) ===================== */
-const inv=[0,0,0,0,0,0,3,0];
+const inv=[0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0];
+let infBlk=false; try{ infBlk=localStorage.getItem('w3d_infb')==='1'; }catch(_){}
+const endless=()=>infBlk&&isAdmin();   /* endless blocks: only the admin, or anyone playing alone */
 function updatePlaceUI(){
   const sw=$('#plcSw'); if(!sw) return;
   const t=isBlk(slot)?blkOf(slot):lastBlock, c=BT[t].top;
   sw.style.background=t===6?'url('+TNTX.url+') center/cover':''; sw.style.imageRendering=t===6?'pixelated':'';
   sw.style.setProperty('--c','rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')');
-  $('#plcN').textContent=inv[t]+' шт.'; $('#plc').style.opacity=inv[t]>0?1:.55;
+  $('#plcN').textContent=endless()?'∞':inv[t]+' шт.'; $('#plc').style.opacity=endless()||inv[t]>0?1:.55;
 }
-function updateSlotsUI(){ updatePlaceUI(); slotEls.forEach((e,k)=>{ const bt=blkOf(k); if(bt!=null){ const c=inv[bt]; e.querySelector('em').textContent=c; e.classList.toggle('zero',c===0); } }); }
+function updateSlotsUI(){ updatePlaceUI(); slotEls.forEach((e,k)=>{ const bt=blkOf(k); if(bt!=null){ const c=endless()?'∞':inv[bt]; e.querySelector('em').textContent=c; e.classList.toggle('zero',c===0); } }); }
 updateSlotsUI();
 const REACH=5.5, rayD=new THREE.Vector3();
 function rayBlock(){
@@ -1496,14 +1523,14 @@ function breakBlock(){
 }
 function placeBlock(type){
   if(deny('place')) return;
-  if(inv[type]<=0){ say('Нет блоков «'+BT[type].name+'» — сломай такой кнопкой «Ломать»'); return; }
+  if(!endless()&&inv[type]<=0){ say('Нет блоков «'+BT[type].name+'» — сломай такой кнопкой «Ломать»'); return; }
   const r=rayBlock(); if(!r) return;
   const px=r.x+r.nx, py=r.y+r.ny, pz=r.z+r.nz, hp=getH(px,pz);   /* the block goes exactly where you aim: on the ground it joins its column, higher up it hangs in the air */
   if(py<0) return;
   if(py<hp||flAt(px,py,pz)!==undefined){ say('Тут занято'); return; }
   if(py>=MAXH){ say('Выше строить нельзя'); return; }
   if(Math.abs(pl.x-(px+.5))<.8&&Math.abs(pl.z-(pz+.5))<.8&&pl.y<py+1-.001&&pl.y+1.8>py+.001){ say('Блок мешает тебе — отойди или подпрыгни'); return; }
-  inv[type]--; updateSlotsUI();
+  if(!endless()){ inv[type]--; updateSlotsUI(); }
   if(py===hp) applyEdit(px,pz,hp+1,type); else setFl(px,py,pz,type);
 }
 /* a broken block pops out and flies into your inventory */
@@ -2087,6 +2114,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'){
     if(document.pointerLockElement!==canvas){ try{canvas.requestPointerLock();}catch(_){} }
     if(e.button===0&&punch()){}
+    else if(e.button===0&&slot===COOKIE){ eatCookie(); }
     else if(e.button===0&&slot===1){ if(bw>.02) pourHold=true; else useBucket(); }
     else if(e.button===0&&slot===SPG){ sqzHold=true; squeezeTap(); }
     else if(e.button===0&&slot===FLT){ useFlint(); }
@@ -2132,12 +2160,16 @@ sqzBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); hint.classList.ad
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sqzBtn.addEventListener(ev,()=>{ sqzHold=false; sqzBtn.classList.remove('on'); }));
 sqzBtn.addEventListener('contextmenu',e=>e.preventDefault());
 crhBtn.addEventListener('click',()=>{ crouchTog=!crouchTog; crhBtn.classList.toggle('on',crouchTog); hint.classList.add('gone'); });
+const runBtn=$('#run');
+function toggleRun(){ runTog=!runTog; runBtn.setAttribute('aria-pressed',String(runTog)); say(runTog?'Бег включён':'Бег выключен'); }
+runBtn.addEventListener('click',()=>{ hint.classList.add('gone'); toggleRun(); });
+window.addEventListener('keydown',e=>{ if(e.code==='KeyR'&&!e.repeat&&playing&&!typing(e)) toggleRun(); });
 const jb=$('#jump');
 jb.addEventListener('pointerdown',e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); jumpBtn=true; hint.classList.add('gone'); });
 ['pointerup','pointercancel'].forEach(ev=>jb.addEventListener(ev,()=>{ jumpBtn=false; }));
 /* break / place buttons: act at once, then repeat while held */
-function doBreak(){ if(pipeBtnUse()||punch()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA||slot===OOB){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
-function doPlace(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA||slot===OOB){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
+function doBreak(){ if(pipeBtnUse()||punch()) return; if(slot===COOKIE){ eatCookie(); return; } if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA||slot===OOB){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
+function doPlace(){ if(pipeBtnUse()) return; if(slot===COOKIE){ eatCookie(); return; } if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA||slot===OOB){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
 function holdBtn(el,fn){
   let tm=0;
   const stop=()=>{ clearInterval(tm); tm=0; el.classList.remove('on'); };
@@ -2171,6 +2203,40 @@ window.addEventListener('keydown',e=>{ if(e.code==='KeyF'&&!e.repeat&&!typing(e)
 const rainBtn=$('#rainBtn');
 rainBtn.addEventListener('click',()=>{ rain=!rain; rainBtn.setAttribute('aria-pressed',rain?'true':'false'); net.event('rain',{on:rain}); });
 
+
+/* ===================== cookie ===================== */
+const COOKIE=27, EAT_T=1.2;
+let eatT=-1, cookies=10;   /* the count matters only in survival */
+function makeCookie(){
+  const g=new THREE.Group();
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.03,16),new THREE.MeshLambertMaterial({color:0xc98a46})); g.add(d);
+  const chip=new THREE.MeshLambertMaterial({color:0x4a2a14}), cg=new THREE.BoxGeometry(.024,.014,.024);
+  for(const [x,z] of [[0,0],[.05,.03],[-.045,.04],[-.035,-.05],[.045,-.04],[.005,.065]]){ const c=new THREE.Mesh(cg,chip); c.position.set(x,.018,z); g.add(c); const b=c.clone(); b.position.y=-.018; g.add(b); }
+  g.rotation.x=1.2; return g;
+}
+const handCookie=makeCookie(); handCookie.visible=false; hRoot.add(handCookie);
+function eatCookie(){
+  if(eatT>=0) return;
+  if(surv()&&cookies<=0){ say('Печеньки кончились'); return; }
+  eatT=0; say('Хрум-хрум…');
+}
+function updateCookie(dt){
+  const sv=surv(), em=document.querySelector('.slot[data-s="27"] em'), txt=sv?String(cookies):'∞';
+  if(em&&em.textContent!==txt) em.textContent=txt;
+  handCookie.visible=slot===COOKIE&&!(sv&&cookies<=0);
+  let k=0;
+  if(eatT>=0){
+    eatT+=dt;
+    k=Math.min(1,eatT*4);
+    if(eatT>=EAT_T){ eatT=-1; if(sv){ cookies--; hp=Math.min(20,hp+4); say('Вкусно! +2 сердца'); } else say('Вкусно!'); }
+  }
+  if(!handCookie.visible) return;
+  /* brought up to the mouth, nibbled and shaking, getting smaller */
+  handCookie.position.set(0,0,-.78).applyMatrix4(arm.matrix); handCookie.position.y+=.09;
+  handCookie.position.x*=1-k; handCookie.position.y+=(-.17-handCookie.position.y)*k+(eatT>=0?Math.sin(eatT*28)*.015:0); handCookie.position.z+=(-.45-handCookie.position.z)*k;
+  handCookie.scale.setScalar(eatT>=0?1-.6*Math.floor(eatT/EAT_T*4)/4:1);
+}
+$('#eat').addEventListener('pointerdown',e=>{ e.preventDefault(); hint.classList.add('gone'); eatCookie(); });
 
 /*LAVA-START*/
 /* ===================== infinite water bucket ===================== */
@@ -2480,7 +2546,7 @@ function onRules(p){
   if(p.per&&typeof p.per==='object') rules.per=cleanPer(p.per);
   if(!may('pour')) infHold=false;
   if(surv()!==was){
-    hp=20; air=10;
+    hp=20; air=10; cookies=10;
     if(surv()){ fly=false; inv.fill(0); updateSlotsUI(); if(slot===INFW||slot===LAVA||slot===OOB) select(0); say('Админ включил режим выживания'); }
     else say('Режим выживания выключен');
   }
@@ -2528,11 +2594,12 @@ function hurt(n_){
   if(!surv()||n_<=0) return;
   hp-=n_; shake=Math.max(shake,.3);
   if(hp>0) return;
-  hp=20; air=10; pl.x=11.5+PAD; pl.z=12.5+PAD; pl.y=maxH(pl.x,pl.z)+.1; pl.vx=pl.vy=pl.vz=0; inv.fill(0); updateSlotsUI(); say('Ты погиб и вернулся на старт. Блоки потеряны');
+  hp=20; air=10; cookies=10; pl.x=11.5+PAD; pl.z=12.5+PAD; pl.y=maxH(pl.x,pl.z)+.1; pl.vx=pl.vy=pl.vz=0; inv.fill(0); updateSlotsUI(); say('Ты погиб и вернулся на старт. Блоки потеряны');
 }
 function survTick(dt,now){
   const sv=surv(), el=$('#hp'), fb=$('#flyBtn'), adm=isAdmin();
   if(!adm) fly=false;
+  if(endless()!==wasEndless){ wasEndless=endless(); updateSlotsUI(); }
   fb.hidden=!adm||!playing; fb.setAttribute('aria-pressed',String(fly)); $('#dwn').hidden=!fly||!playing;
   el.hidden=!sv;
   if(net.on&&adm&&now-rulesSent>5000){ rulesSent=now; sendRules(); }
@@ -2549,20 +2616,22 @@ function survTick(dt,now){
   const full=Math.ceil(hp/2);
   el.textContent='❤️'.repeat(full)+'🖤'.repeat(10-full)+(air<9.9?'  🫧'+Math.max(0,Math.ceil(air)):'');
 }
+const running=()=>runTog&&(Math.hypot(stick.x,stick.y)>.2||!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight));
 /* oobleck: stiff under a runner or a hard hit, slowly swallows whoever stands still */
 function oobSupport(spd){
   const c=cellAt(pl.x,pl.z); if(c<0||O.h[c]<.12) return -1;
   const top=G[c]+O.h[c];
   if(pl.y<top-.3) return -1;
   if(pl.y<=top+.02&&pl.vy<-5) hard=.25;
-  return (spd>3||hard>0)?top:-1;
+  return (spd>3||hard>0||running())?top:-1;
 }
 function oobDrag(dt){
   const c=cellAt(pl.x,pl.z); if(c<0||O.h[c]<.05) return false;
   if(pl.y>=G[c]+O.h[c]-.05) return false;
-  const k=Math.exp(-(3+Math.hypot(pl.vx,pl.vz)*2)*dt); pl.vx*=k; pl.vz*=k;
+  const k=running()?1:Math.exp(-(3+Math.hypot(pl.vx,pl.vz)*2)*dt); pl.vx*=k; pl.vz*=k;
   if(pl.vy<-.35) pl.vy=-.35;
   if((jumpBtn||keys.Space)) pl.vy=1.6;
+  if(running()){ pl.vy=2.5; return true; }   /* running climbs back to the surface */
   return true;
 }
 function flyMove(dt,wx,wz){
@@ -2578,6 +2647,8 @@ function flyMove(dt,wx,wz){
 }
 function toggleFly(){ if(!isAdmin()) return; fly=!fly; pl.vy=0; say(fly?'Полёт: «Прыжок» — вверх, «Вниз» — вниз':'Полёт выключен'); }
 $('#flyBtn').onclick=toggleFly;
+$('#infB').addEventListener('change',e=>{ infBlk=e.target.checked; store.set('w3d_infb',infBlk?'1':'0'); updateSlotsUI(); });
+let wasEndless=null;
 window.addEventListener('keydown',e=>{ if(e.code==='KeyG'&&!e.repeat&&playing&&!typing(e)) toggleFly(); });
 { const d=$('#dwn'); d.addEventListener('pointerdown',e=>{ e.preventDefault(); try{d.setPointerCapture(e.pointerId);}catch(_){} dwnBtn=true; }); ['pointerup','pointercancel','lostpointercapture'].forEach(v=>d.addEventListener(v,()=>{ dwnBtn=false; })); }
 /* password for the infinite water, lava and non-Newtonian fluid */
@@ -2874,9 +2945,9 @@ function makeAvatar(mat){
   const head=part('head',0,24,4), body=part('body',0,12,6), ra=part('rarm',6,24,-6), la=part('larm',-6,24,-6), rl=part('rleg',2,12,-6), ll=part('lleg',-2,12,-6);
   const held=new THREE.Group(); held.position.set(0,-11*SK,-1.5*SK); ra.pv.add(held);
   const bucketM=new THREE.Mesh(bktGeo,metal), blockM=new THREE.Mesh(blkGeo2,new THREE.MeshLambertMaterial({color:0xffffff}));
-  const spongeM=new THREE.Mesh(spgGeo2,new THREE.MeshLambertMaterial({color:0xffd23a})); spongeM.visible=false; const flintM=buildFlintModel(false); flintM.scale.setScalar(.8); flintM.rotation.set(.2,.4,0); flintM.visible=false; held.add(bucketM,blockM,spongeM,flintM);
+  const spongeM=new THREE.Mesh(spgGeo2,new THREE.MeshLambertMaterial({color:0xffd23a})); spongeM.visible=false; const flintM=buildFlintModel(false); flintM.scale.setScalar(.8); flintM.rotation.set(.2,.4,0); flintM.visible=false; const cookieM=makeCookie(); cookieM.visible=false; held.add(bucketM,blockM,spongeM,flintM,cookieM);
   const tag=tagSprite(); g.add(tag);
-  return {g,head:head.pv,body:body.pv,rarm:ra.pv,larm:la.pv,rleg:rl.pv,lleg:ll.pv,meshes:[head.m,body.m,ra.m,la.m,rl.m,ll.m],bucketM,blockM,spongeM,flintM,tag,setMat(mt){ for(const m of this.meshes) m.material=mt; }};
+  return {g,head:head.pv,body:body.pv,rarm:ra.pv,larm:la.pv,rleg:rl.pv,lleg:ll.pv,meshes:[head.m,body.m,ra.m,la.m,rl.m,ll.m],bucketM,blockM,spongeM,flintM,cookieM,tag,setMat(mt){ for(const m of this.meshes) m.material=mt; }};
 }
 function redrawTag(r){ drawTag(r.av.tag.userData.c,r.name); r.av.tag.material.map.needsUpdate=true; }
 function addRemote(id){
@@ -2918,7 +2989,7 @@ function poseCore(r,dt,t){
     if(r.slot===1) ra=1.05+Math.sin(t*2)*.02; else if(r.slot>=2) ra=.55;
     if(r.swT>=0){ if(!r.own){ r.swT+=dt/.32; if(r.swT>=1) r.swT=-1; } if(r.swT>=0) ra+=Math.sin(r.swT*Math.PI)*1.5; }
     av.rarm.rotation.x=ra+.4*ck;
-    av.bucketM.visible=r.slot===1||r.slot===INFW||r.slot===LAVA||r.slot===OOB; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT;
+    av.bucketM.visible=r.slot===1||r.slot===INFW||r.slot===LAVA||r.slot===OOB; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT; av.cookieM.visible=r.slot===COOKIE;
     if(isBlk(r.slot)){ const c=BT[blkOf(r.slot)].top; av.blockM.material.color.setRGB(c[0],c[1],c[2]); }
     else if(r.slot===1) av.bucketM.rotation.x=r.tk*1.7;
   av.head.rotation.y=0; av.head.rotation.z=0; av.rarm.rotation.y=0; av.larm.rotation.y=0; av.rarm.rotation.z=0; av.larm.rotation.z=0; av.rleg.rotation.z=0; av.lleg.rotation.z=0;
@@ -3412,7 +3483,7 @@ async function enterRoom(room){
   }
   syncReset(); net.room=room; loadRules(); net.on=true; net.ready=false; net.q=Promise.resolve(); net.players.clear();
   edits.clear();
-  { const fl=roomFlags(room.name); SH=fl.deep?DEEP:0; riversOn=fl.rivers; }   /* old rooms keep their old, shallower world */
+  { const fl=roomFlags(room.name); SH=fl.deep?DEEP:0; riversOn=fl.rivers; flatW=false; }   /* old rooms keep their old, shallower world */
   for(const r of rows){
     const ty={}, fl={}; if(r.ty&&typeof r.ty==='object') for(const k in r.ty){ const v=+r.ty[k], y=+k; if(Number.isInteger(y)&&v>=0&&v<BT.length){ if(y>=1000){ if(y-1000<MAXH) fl[y-1000]=v; } else ty[y]=v; } }
     edits.set(r.x+','+r.z,{h:clamp(r.h|0,1,MAXH),ty,fl});
@@ -3462,6 +3533,7 @@ function showScreen(id){
   if(id==='sSkin') drawSkinUI();
   if(id==='sMain') drawMini();
   if(id==='sPause') fillPause();
+  if(id==='sSet'){ $('#infRow').hidden=!isAdmin(); $('#infB').checked=infBlk; }
 }
 function openMenu(pause){
   playing=false; infHold=false; for(const k in keys) keys[k]=0; stick.x=stick.y=0; jumpBtn=false; pourHold=false;
@@ -3534,10 +3606,11 @@ async function leaveGame(){
 }
 riversOn=store.get('w3d_rivers')!=='0'; $('#solRiv').checked=riversOn; $('#roomRiv').checked=riversOn;
 $('#nameIn').value=myName;
+$('#solFlat').checked=store.get('w3d_flat')==='1';
 $('#nameIn').addEventListener('input',e=>{ const v=e.target.value.trim().slice(0,16); if(v){ myName=v; store.set('w3d_name',v); if(net.ready&&net.ch) trackPresence(); } });
 $('#bSolo').onclick=()=>{
-  net.on=false; riversOn=$('#solRiv').checked; SH=DEEP; store.set('w3d_rivers',riversOn?'1':'0');
-  if(worldRivers!==riversOn||worldSH!==SH) resetWorld();
+  net.on=false; flatW=$('#solFlat').checked; store.set('w3d_flat',flatW?'1':'0'); riversOn=!flatW&&$('#solRiv').checked; SH=DEEP; store.set('w3d_rivers',$('#solRiv').checked?'1':'0');
+  if(worldRivers!==riversOn||worldSH!==SH||worldFlat!==flatW) resetWorld();
   closeMenu(); hint.classList.remove('gone');
 };
 $('#bMulti').onclick=()=>showScreen('sMulti');
@@ -3638,13 +3711,14 @@ function frame(now){
   const ec=cellAt(pl.x,pl.z), under=ec>=0&&h[ec]>.05&&camera.position.y<G[ec]+h[ec];
   /* head inside lava: the same effect as under water, only red and much thicker */
   const lc=cellAt(camera.position.x,camera.position.z), inLava=lc>=0&&L.h[lc]>.05&&camera.position.y<G[lc]+L.h[lc]+.05&&camera.position.y>G[lc]-.3;
-  const medium=inLava?2:under?1:0;
+  const inOob=!inLava&&lc>=0&&O.h[lc]>.05&&camera.position.y<G[lc]+O.h[lc]+.05&&camera.position.y>G[lc]-.3;
+  const medium=inLava?2:inOob?3:under?1:0;
   if(medium!==wasUnder){
-    wasUnder=medium; uw.style.opacity=medium===1?1:0; $('#ul').style.opacity=medium===2?1:0;
-    scene.fog.color.set(medium===2?0xb01c00:medium===1?0x2a7fa8:FOG); scene.fog.near=medium===2?.1:medium?.5:20; scene.fog.far=medium===2?5:medium?16:FAR;
+    wasUnder=medium; uw.style.opacity=medium===1?1:0; $('#ul').style.opacity=medium===2?1:0; $('#uo').style.opacity=medium===3?1:0;
+    scene.fog.color.set(medium===3?0xcfc7a8:medium===2?0xb01c00:medium===1?0x2a7fa8:FOG); scene.fog.near=medium>=2?.1:medium?.5:20; scene.fog.far=medium>=2?5:medium?16:FAR;
   }
   updateChunks(now); updateArm(fdt,now/1000); updateBucket(fdt,now/1000); armWorld(fdt,now/1000);
-  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); netTick(now); syncTick(now); grabTick(); survTick(fdt,now);
+  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); updateCookie(fdt); netTick(now); syncTick(now); grabTick(); survTick(fdt,now);
   if(++fr%12===0){
     let s=0; for(let i=0;i<NN;i++) s+=h[i];
     volEl.textContent=Math.round(s*DX*DX).toLocaleString('ru-RU'); cnEl.textContent=chunks.size;
