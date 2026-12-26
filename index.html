@@ -121,7 +121,7 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 @media (max-height:440px){.mbox{padding:12px 16px 14px}.mbox:before{margin:-4px 0 8px}#logo{max-width:210px}.lbl{display:none}.fld{height:38px}.chk{margin-top:6px}.mb{height:40px}.mb.big{height:46px}.bt small{display:none}.bi{width:30px;height:30px}}
 .mb[aria-pressed=true]{border:2px solid #7fe3ff;background:linear-gradient(180deg,#2f6f9e,#1f4a70)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#hp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 108px);font:15px system-ui;letter-spacing:1px;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
+#hp{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 112px);font:15px system-ui;letter-spacing:1px;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
 #flyBtn{right:calc(max(12px,env(safe-area-inset-right)) + 52px);top:calc(env(safe-area-inset-top,0px) + 56px);width:44px;padding:0;font-size:18px;line-height:1}
 #flyBtn[aria-pressed="true"]{background:#2fb8ee}
 #dwn{right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(env(safe-area-inset-bottom,0px) + 269px)}
@@ -133,6 +133,9 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 #grabBtn[hidden]{display:none}
 #grabBtn[aria-pressed="true"]{background:#2fb8ee}
 #ul{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;background:radial-gradient(ellipse at center,rgba(255,60,0,.45),rgba(150,0,0,.82))}
+.apl{margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.18);border-radius:12px;text-align:left}
+.apl .chk{margin-top:6px}
+.apl .two{margin-top:8px}
 </style></head><body>
 <canvas id="c" aria-label="Мир от первого лица"></canvas>
 <div id="uw"></div><div id="ul"></div><div id="xh"></div>
@@ -224,6 +227,7 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <label class="chk"><input type="checkbox" id="rPlace">Ставить блоки</label>
 <label class="chk"><input type="checkbox" id="rPour">Разливать воду и жидкости</label>
 <label class="chk"><input type="checkbox" id="rSurv">Режим выживания для игроков</label>
+<div id="admPl"></div>
 </div>
 <button class="mb pri" id="bResume">Продолжить</button>
 <button class="mb" id="bSkinP">Скин</button>
@@ -1289,7 +1293,7 @@ function updateArm(dt,t){
   arm.position.set(ax,ay,az); arm.rotation.set(rx,ry,rz); arm.scale.set(1,1,1+.7*lookK);
   arm.updateMatrix();
 }
-const swing=()=>{ if(pipeBtnUse()) return; if(slot===LAVA||slot===INFW||slot===OOB){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
+const swing=()=>{ if(pipeBtnUse()||punch()) return; if(slot===LAVA||slot===INFW||slot===OOB){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
 
 /* ===================== inventory + bucket ===================== */
 const CAP=.8, BH=.22, BR=.115, BS=1.3;          /* capacity m3, height, inner radius, model scale */
@@ -1308,7 +1312,7 @@ function select(i){
   if((i===INFW||i===LAVA||i===OOB)&&!unlocked){ askPw(i); return; }
   slot=i; slotEls.forEach((e,k)=>e.classList.toggle('sel',k===i));
   { const sh=(id,v)=>{ const el=$(id); if(el) el.hidden=!v; };
-    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA||i===OOB; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA||i===OOB); sh('#slv',i===LAVA||i===OOB); infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
+    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA||i===OOB; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA||i===OOB); sh('#slv',i===LAVA||i===OOB); { const ic=document.querySelector('#plv .ic'); if(ic) ic.textContent=i===OOB?'🥣':'🌋'; } infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
   hbPage=Math.floor(i/HB_PAGE); showPage();
   if(i!==SPG){ sqzHold=false; sqzTimer=0; }   /* crouching stays on whatever you hold */
   if(isBlk(i)) lastBlock=blkOf(i);
@@ -2082,7 +2086,8 @@ canvas.addEventListener('pointerdown',e=>{
   hint.classList.add('gone');
   if(e.pointerType==='mouse'){
     if(document.pointerLockElement!==canvas){ try{canvas.requestPointerLock();}catch(_){} }
-    if(e.button===0&&slot===1){ if(bw>.02) pourHold=true; else useBucket(); }
+    if(e.button===0&&punch()){}
+    else if(e.button===0&&slot===1){ if(bw>.02) pourHold=true; else useBucket(); }
     else if(e.button===0&&slot===SPG){ sqzHold=true; squeezeTap(); }
     else if(e.button===0&&slot===FLT){ useFlint(); }
     else if(e.button===0&&(slot===INFW||slot===LAVA||slot===OOB)){ infHold=true; }
@@ -2131,7 +2136,7 @@ const jb=$('#jump');
 jb.addEventListener('pointerdown',e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); jumpBtn=true; hint.classList.add('gone'); });
 ['pointerup','pointercancel'].forEach(ev=>jb.addEventListener(ev,()=>{ jumpBtn=false; }));
 /* break / place buttons: act at once, then repeat while held */
-function doBreak(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA||slot===OOB){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
+function doBreak(){ if(pipeBtnUse()||punch()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA||slot===OOB){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
 function doPlace(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA||slot===OOB){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
 function holdBtn(el,fn){
   let tm=0;
@@ -2460,22 +2465,63 @@ function onHit(p){ if(p&&typeof p.k==='string'&&p.k.length<20&&p.n>0&&p.n<5) cut
 
 /*ADMIN-START*/
 /* the room's creator is the admin (remembered on that device); alone, you are your own admin */
-const rules={dig:true,place:true,pour:true,surv:false};
+const rules={dig:true,place:true,pour:true,surv:false,per:{}};
+const PERM=[['dig','Копать блоки'],['place','Ставить блоки'],['pour','Разливать'],['free','Без выживания']];
+const myPer=()=>rules.per[myId]||{};
 let unlocked=false, pwSlot=0, fly=false, dwnBtn=false, hp=20, air=10, hurtT=0, hard=0, rulesSent=0;
 const isAdmin=()=>!net.on||!!(net.room&&store.get('w3d_adm_'+net.room.id)==='1');
-const surv=()=>net.on&&!isAdmin()&&rules.surv;
-const may=k=>!net.on||isAdmin()||rules[k];
+const surv=()=>net.on&&!isAdmin()&&rules.surv&&!myPer().free;
+const may=k=>!net.on||isAdmin()||rules[k]||!!myPer()[k];
 function deny(k){ if(may(k)) return false; say({dig:'Админ запретил копать',place:'Админ запретил ставить блоки',pour:'Админ запретил разливать'}[k]); return true; }
 function onRules(p){
   if(!p||isAdmin()) return;
   const was=surv();
   for(const k of ['dig','place','pour','surv']) if(typeof p[k]==='boolean') rules[k]=p[k];
-  if(!rules.pour) infHold=false;
+  if(p.per&&typeof p.per==='object') rules.per=cleanPer(p.per);
+  if(!may('pour')) infHold=false;
   if(surv()!==was){
     hp=20; air=10;
     if(surv()){ fly=false; inv.fill(0); updateSlotsUI(); if(slot===INFW||slot===LAVA||slot===OOB) select(0); say('Админ включил режим выживания'); }
     else say('Режим выживания выключен');
   }
+}
+function cleanPer(o){
+  const out={};
+  for(const id of Object.keys(o).slice(0,40)){ const v=o[id]; if(!v||typeof v!=='object'||id.length>64) continue; const e={}; for(const [k] of PERM) if(v[k]===true) e[k]=true; out[id]=e; }
+  return out;
+}
+/* teleports */
+function placeMe(x,y,z){ pl.x=x; pl.y=y+.05; pl.z=z; pl.vx=pl.vy=pl.vz=0; pl.fv=0; }
+function tpTo(r){ if(!isAdmin()||!r.hasPos) return; placeMe(r.tx,r.ty,r.tz); closeMenu(); say('Ты у игрока '+r.name); }
+function tpHere(r){ if(!net.on||!isAdmin()) return; net.event('tp',{to:r.id,x:r2(pl.x),y:r2(pl.y),z:r2(pl.z)}); say(r.name+' телепортирован к тебе'); closeMenu(); }
+function onTp(p){ if(!p||p.to!==myId||isAdmin()||![p.x,p.y,p.z].every(fin)||Math.abs(p.x)>1e5||Math.abs(p.z)>1e5) return; placeMe(p.x,clamp(p.y,0,MAXH+25),p.z); say('Админ телепортировал тебя к себе'); }
+/* hitting: only players who are in survival mode can be hit */
+let punchAt=0, hitAt=0;
+function punchTarget(){
+  if(!net.on) return null;
+  camera.getWorldDirection(infDir);
+  let best=null, bd=3.5;
+  for(const r of net.players.values()){
+    if(!r.hasPos||!r.sv) continue;
+    const dx=r.x-eyeP.x, dy=r.y+1-eyeP.y, dz=r.z-eyeP.z, d=Math.hypot(dx,dy,dz)||1;
+    const along=dx*infDir.x+dy*infDir.y+dz*infDir.z, off=Math.sqrt(Math.max(0,d*d-along*along));
+    if(d<bd&&along>0&&off<.75){ best=r; bd=d; }
+  }
+  return best;
+}
+function punch(){
+  const r=punchTarget(); if(!r) return false;
+  const now=performance.now(); if(now-punchAt<450) return true;
+  punchAt=now; if(swingT<0) swingT=0; net.sw++;
+  net.event('punch',{to:r.id,x:r2(pl.x),z:r2(pl.z)}); flash(r.x,r.y+1.2,r.z);
+  return true;
+}
+function onPunch(p){
+  if(!p||p.to!==myId||!surv()||!fin(p.x)||!fin(p.z)) return;
+  const now=performance.now(), dx=pl.x-p.x, dz=pl.z-p.z, d=Math.hypot(dx,dz);
+  if(d>6||now-hitAt<400) return;
+  hitAt=now; pl.vx+=dx/(d||1)*7; pl.vz+=dz/(d||1)*7; pl.vy=Math.max(pl.vy,4); pl.ground=false;
+  hurt(2);
 }
 function sendRules(){ if(net.on&&isAdmin()) net.event('rules',rules); }
 function hurt(n_){
@@ -2540,14 +2586,32 @@ function checkPw(){ if($('#pwIn').value.trim()!=='478'){ $('#pwErr').textContent
 $('#pwOk').onclick=checkPw; $('#pwNo').onclick=()=>{ $('#pwAsk').hidden=true; };
 $('#pwIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') checkPw(); });
 for(const [id,k] of [['#rDig','dig'],['#rPlace','place'],['#rPour','pour'],['#rSurv','surv']]) $(id).addEventListener('change',e=>{ rules[k]=e.target.checked; if(net.room) store.set('w3d_rules_'+net.room.id,JSON.stringify(rules)); sendRules(); });
+function fillPlayers(){
+  const box=$('#admPl'); box.textContent='';
+  for(const r of net.players.values()){
+    const d=document.createElement('div'); d.className='apl';
+    const t=document.createElement('b'); t.textContent=r.name; d.append(t);
+    const two=document.createElement('div'); two.className='two';
+    for(const [txt,fn] of [['ТП ко мне',tpHere],['ТП к игроку',tpTo]]){ const b=document.createElement('button'); b.className='mb'; b.textContent=txt; b.onclick=()=>fn(r); two.append(b); }
+    d.append(two);
+    for(const [k,label] of PERM){
+      const l=document.createElement('label'); l.className='chk';
+      const c=document.createElement('input'); c.type='checkbox'; c.checked=!!(rules.per[r.id]&&rules.per[r.id][k]);
+      c.onchange=()=>{ const e=rules.per[r.id]||(rules.per[r.id]={}); e[k]=c.checked; store.set('w3d_rules_'+net.room.id,JSON.stringify(rules)); sendRules(); };
+      l.append(c,document.createTextNode(label)); d.append(l);
+    }
+    box.append(d);
+  }
+}
 function fillAdmin(){
   $('#admBox').hidden=!(net.on&&net.room&&isAdmin());
   $('#rDig').checked=rules.dig; $('#rPlace').checked=rules.place; $('#rPour').checked=rules.pour; $('#rSurv').checked=rules.surv;
+  if(!$('#admBox').hidden) fillPlayers();
 }
 function loadRules(){
-  Object.assign(rules,{dig:true,place:true,pour:true,surv:false}); fly=false; hp=20;
+  Object.assign(rules,{dig:true,place:true,pour:true,surv:false,per:{}}); fly=false; hp=20;
   if(!isAdmin()) return;
-  try{ const o=JSON.parse(store.get('w3d_rules_'+net.room.id)||'{}'); for(const k in rules) if(typeof o[k]==='boolean') rules[k]=o[k]; }catch(_){}
+  try{ const o=JSON.parse(store.get('w3d_rules_'+net.room.id)||'{}'); for(const k in rules) if(typeof o[k]==='boolean') rules[k]=o[k]; if(o.per) rules.per=cleanPer(o.per); }catch(_){}
 }
 /* holding a player by the hand: the admin names the held player in its state messages, and that player's game follows the admin */
 let grabId=null;
@@ -3251,7 +3315,7 @@ function onState(p){
   if(!fin(p.x)||!fin(p.y)||!fin(p.z)||!fin(p.a)||!fin(p.p)) return;
   let r=net.players.get(p.i); if(!r) r=addRemote(p.i);
   r.seen=performance.now();
-  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1; r.g=typeof p.g==='string'?p.g.slice(0,64):null;
+  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1; r.g=typeof p.g==='string'?p.g.slice(0,64):null; r.sv=p.sv===1;
   if(!r.hasPos){ r.x=p.x; r.y=p.y; r.z=p.z; r.yaw=p.a; r.pitch=p.p; r.sw=p.w|0; r.hasPos=true; }
   else if((p.w|0)!==r.sw){ r.sw=p.w|0; r.swT=0; }
   if(p.po) applyPour(p.po);
@@ -3294,6 +3358,7 @@ function netTick(now){
   net.lastSend=now; net.lx=pl.x; net.ly=pl.y; net.lz=pl.z; net.lyaw=pl.yaw; net.lp=pl.pitch; net.lsw=net.sw; net.ltl=tl; net.lslot=slot; net.lcr=cr;
   const pay={i:myId,x:r2(pl.x),y:r2(pl.y),z:r2(pl.z),a:r2(pl.yaw),p:r2(pl.pitch),s:slot,w:net.sw,t:r2(tiltK),c:cr};
   if(grabId) pay.g=grabId;
+  if(surv()) pay.sv=1;
   if(net.pour){ const q=net.pour; pay.po={x:r2(q.x),y:r2(q.y),z:r2(q.z),vx:r2(q.vx),vy:r2(q.vy),vz:r2(q.vz),n:q.n}; net.pour=null; }
   if(net.take){ const q=net.take; pay.tk={x:r2(q.x),z:r2(q.z),v:Math.round(q.v*10000)/10000}; net.take=null; }
   net.ch.send({type:'broadcast',event:'st',payload:pay});
@@ -3362,6 +3427,8 @@ async function enterRoom(room){
     .on('broadcast',{event:'rain'},m=>onRain(m.payload))
     .on('broadcast',{event:'inf'},m=>onInf(m.payload))
     .on('broadcast',{event:'scoop'},m=>onScoop(m.payload))
+    .on('broadcast',{event:'tp'},m=>onTp(m.payload))
+    .on('broadcast',{event:'punch'},m=>onPunch(m.payload))
     .on('broadcast',{event:'rules'},m=>onRules(m.payload))
     .on('broadcast',{event:'sy'},m=>onSync(m.payload))
     .on('broadcast',{event:'hello'},m=>onHello(m.payload))
