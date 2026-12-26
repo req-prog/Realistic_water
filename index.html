@@ -121,9 +121,21 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 @media (max-height:440px){.mbox{padding:12px 16px 14px}.mbox:before{margin:-4px 0 8px}#logo{max-width:210px}.lbl{display:none}.fld{height:38px}.chk{margin-top:6px}.mb{height:40px}.mb.big{height:46px}.bt small{display:none}.bi{width:30px;height:30px}}
 .mb[aria-pressed=true]{border:2px solid #7fe3ff;background:linear-gradient(180deg,#2f6f9e,#1f4a70)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 108px);font:15px system-ui;letter-spacing:1px;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
+#flyBtn{right:calc(max(12px,env(safe-area-inset-right)) + 52px);top:calc(env(safe-area-inset-top,0px) + 56px);width:44px;padding:0;font-size:18px;line-height:1}
+#flyBtn[aria-pressed="true"]{background:#2fb8ee}
+#dwn{right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:calc(env(safe-area-inset-bottom,0px) + 269px)}
+#pwAsk{position:fixed;inset:0;z-index:60;background:rgba(3,9,18,.7);display:flex;align-items:center;justify-content:center}
+#pwAsk[hidden],#flyBtn[hidden],#hp[hidden]{display:none}
+#pwAsk>div{background:#0f1c2e;color:#fff;border-radius:14px;padding:18px;width:min(280px,86vw);display:flex;flex-direction:column;gap:10px;font:14px system-ui;text-align:center}
+#pwErr{margin:0;color:#ff8a7a;min-height:16px}
+#grabBtn{right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 102px);width:44px;padding:0;font-size:18px;line-height:1}
+#grabBtn[hidden]{display:none}
+#grabBtn[aria-pressed="true"]{background:#2fb8ee}
+#ul{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;background:radial-gradient(ellipse at center,rgba(255,60,0,.45),rgba(150,0,0,.82))}
 </style></head><body>
 <canvas id="c" aria-label="Мир от первого лица"></canvas>
-<div id="uw"></div><div id="xh"></div>
+<div id="uw"></div><div id="ul"></div><div id="xh"></div>
 <div id="fail" hidden>Не удалось запустить 3D. Откройте страницу в браузере с поддержкой WebGL.</div>
 <div class="badge"><h1>FLOWCRAFT</h1><p>чанков <b id="cn">0</b> · воды <b id="vol">0</b> м³</p></div>
 <button class="pill" id="rainBtn" aria-pressed="false">Дождь</button>
@@ -144,6 +156,11 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <button class="act" id="plv" hidden aria-label="Вылить лаву"><span class="ic">🌋</span>Лить</button>
 <button class="act" id="slv" hidden aria-label="Зачерпнуть лаву"><span class="ic">🪣</span>Убрать</button>
 <div id="msg"></div>
+<div id="hp" hidden></div>
+<button class="pill" id="flyBtn" hidden aria-pressed="false" aria-label="Полёт" title="Полёт (G)">🕊</button>
+<button class="act" id="dwn" hidden aria-label="Вниз"><span class="ic">⬇</span>Вниз</button>
+<button class="pill" id="grabBtn" hidden aria-label="Взять за руку" title="Взять за руку (H)">✋</button>
+<div id="pwAsk" hidden role="dialog" aria-modal="true" aria-label="Пароль"><div><b>Нужен пароль</b><input class="fld" id="pwIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Пароль"><p id="pwErr"></p><button class="mb pri" id="pwOk">Открыть</button><button class="mb" id="pwNo">Отмена</button></div></div>
 <button class="pill" id="menuBtn" aria-label="Меню" title="Меню">☰</button>
 <div id="room" hidden></div>
 <div id="menu">
@@ -201,6 +218,13 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <section class="scr" id="sPause" hidden>
 <div class="rinfo" id="roomInfo" hidden><small>Комната «<span id="riName"></span>» — код для друзей</small><div id="riCode"></div><button class="mb" id="bCopy">Скопировать код</button></div>
 <div id="plist"></div>
+<div id="admBox" hidden>
+<div class="sec"><span>Админ: что можно игрокам</span></div>
+<label class="chk"><input type="checkbox" id="rDig">Копать блоки</label>
+<label class="chk"><input type="checkbox" id="rPlace">Ставить блоки</label>
+<label class="chk"><input type="checkbox" id="rPour">Разливать воду и жидкости</label>
+<label class="chk"><input type="checkbox" id="rSurv">Режим выживания для игроков</label>
+</div>
 <button class="mb pri" id="bResume">Продолжить</button>
 <button class="mb" id="bSkinP">Скин</button>
 <button class="mb" id="bSetP">⚙ Настройки</button>
@@ -210,7 +234,7 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 </div>
 
 <div id="skAsk" hidden role="dialog" aria-modal="true" aria-labelledby="skAskT"><div class="askbox"><b id="skAskT">Это скин Майнкрафта?</b><p>«Да» — готовый скин 64×64, всё как обычно. «Нет» — это просто фото: оно останется чётким, без пикселей, и его увидят все игроки.</p><button class="mb pri" id="skYes">Да, это скин</button><button class="mb" id="skNo">Нет, это фото</button><button class="mb" id="skCancel">Отмена</button></div></div>
-<div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="slot" data-s="12" aria-label="Бесконечное ведро воды"><span>🪣</span><em>∞</em></button><button class="slot" data-s="13" aria-label="Ведро лавы"><span>🌋</span><em>∞</em></button><button class="slot" data-s="14" aria-label="Обсидиан"><span class="sw" style="--c:#2a1a42"></span><em>0</em></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
+<div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="slot" data-s="12" aria-label="Бесконечное ведро воды"><span>🪣</span><em>∞</em></button><button class="slot" data-s="13" aria-label="Ведро лавы"><span>🌋</span><em>∞</em></button><button class="slot" data-s="14" aria-label="Обсидиан"><span class="sw" style="--c:#2a1a42"></span><em>0</em></button><button class="slot" data-s="15" aria-label="Неньютоновская жидкость"><span>🥣</span><em>∞</em></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
 <script>
 /* FLOWCRAFT logo: block letters, "FLOW" is water and "CRAFT" is lava */
 (function(){
@@ -266,7 +290,7 @@ const G0=9.8, THIN=0.0008, MAN=0.012, VMAX=8, WET=0.002, OUT=-50;
 const ht=new Uint8Array(W*D);
 const G=new Float32Array(NN); let h=new Float32Array(NN);
 const LAVA_VISC=14, LAVA_STICK=4;   /* thickness of lava: drag, and how deep it must be to creep over dry ground */
-let lavaPass=false;   /* true while the water code is running over the lava arrays */
+let lavaPass=false, oobPass=false;   /* true while the water code is running over the lava arrays */
 let fo=new Float32Array(NN); const fo2=new Float32Array(NN), sc=new Float32Array(NN);
 let u=new Float32Array(UN), w=new Float32Array(UN); const u2=new Float32Array(UN), w2=new Float32Array(UN);
 let fu=new Float32Array(UN), fw=new Float32Array(UN);
@@ -388,7 +412,7 @@ function face(GL,hL,GR,hR,vin,tL,tR){
   const dd=v>0?dL:dR, d=dd>.01?dd:.01;
   const sp=v<0?-v:v;
   const film=(.03/(d>.1?d:.1))*(1-smooth(.3,1,d));
-  v/=1+DT*(MAN*sp/(d*Math.cbrt(d))+film+.01+(lavaPass?LAVA_VISC:0));
+  v/=1+DT*(MAN*sp/(d*Math.cbrt(d))+film+.01+(lavaPass?LAVA_VISC:0)+(oobPass?12*sp*sp:0));
   if(v>0&&dL<=THIN) v=0; else if(v<0&&dR<=THIN) v=0;
   else if(v>0&&dR<=THIN&&dL<tR) v=0; else if(v<0&&dL<=THIN&&dR<tL) v=0;   /* water thinner than the ground's threshold does not spread onto dry ground, but it also does not disappear */
   if(v>VMAX)v=VMAX; else if(v<-VMAX)v=-VMAX;
@@ -822,7 +846,7 @@ const surfMat=new THREE.ShaderMaterial({
 const surface=new THREE.Mesh(sGeo,surfMat);
 surface.frustumCulled=false; surface.renderOrder=2;
 scene.add(surface);
-function setSimOffset(){ surface.position.set(OX,0,OZ); lavaSurf.position.set(OX,0,OZ); lavaFalls.position.set(OX,0,OZ); falls.position.set(OX,0,OZ); points.position.set(OX,0,OZ); }
+function setSimOffset(){ surface.position.set(OX,0,OZ); lavaSurf.position.set(OX,0,OZ); oobSurf.position.set(OX,0,OZ); oobFalls.position.set(OX,0,OZ); lavaFalls.position.set(OX,0,OZ); falls.position.set(OX,0,OZ); points.position.set(OX,0,OZ); }
 
 let wetCells=0;
 const gE=(c2,e0)=>{ /* neighbour eta if it is connected to the same water body, else NaN */
@@ -999,17 +1023,17 @@ function updateParticles(dt,simDt){
     const ci=Math.floor(P.x[i]/DX), cj=Math.floor(P.z[i]/DX);
     if(ci<0||cj<0||ci>=n||cj>=n){ if(P.y[i]<gH(Math.floor(P.x[i]),Math.floor(P.z[i]))) P.life[i]=0; }
     else{
-      const c=cj*n+ci, surf=G[c]+Math.max(h[c],L.h[c]);
+      const c=cj*n+ci, surf=G[c]+Math.max(h[c],L.h[c],O.h[c]);
       if(P.y[i]<surf+.02){
         if(P.kind[i]!==1&&P.y[i]-P.vy[i]*dt<G[c]-.02&&P.y[i]>G[c]-.3){ P.x[i]-=P.vx[i]*dt; P.z[i]-=P.vz[i]*dt; P.vx[i]*=-.15; P.vz[i]*=-.15; }
-        else{ if(simDt>0){ if(P.kind[i]===1) h[c]+=.12; else if(P.kind[i]===2) landDrop(ci,cj,P.vy[i]); else if(P.kind[i]===3) { if(P.wide[i]>0) landWide(ci,cj,BLAST_V*P.vol[i],P.wide[i]); else landDrop(ci,cj,P.vy[i],BLAST_V*P.vol[i]); } } if(P.kind[i]===4) landLava(ci,cj,P.vy[i],P.vol[i],P.wide[i]); P.life[i]=0; }
+        else{ if(simDt>0){ if(P.kind[i]===1) h[c]+=.12; else if(P.kind[i]===2) landDrop(ci,cj,P.vy[i]); else if(P.kind[i]===3) { if(P.wide[i]>0) landWide(ci,cj,BLAST_V*P.vol[i],P.wide[i]); else landDrop(ci,cj,P.vy[i],BLAST_V*P.vol[i]); } } if(P.kind[i]===4) landLava(ci,cj,P.vy[i],P.vol[i],P.wide[i]); if(P.kind[i]===5) landOob(ci,cj,P.vy[i],P.vol[i],P.wide[i]); P.life[i]=0; }
       }
     }
     if(P.life[i]<=0){pAlpha[i]=0;pPos[i*3+1]=-100;continue;}
     pPos[i*3]=P.x[i]; pPos[i*3+1]=P.y[i]; pPos[i*3+2]=P.z[i];
     pSize[i]=P.size[i];
     pAlpha[i]=P.size[i]===0?0:P.kind[i]===1?.55:Math.min(1,P.life[i]/.3)*.85;
-    pTint[i]=P.kind[i]===4?2:(P.kind[i]>1?1:P.kind[i]);
+    pTint[i]=P.kind[i]===5?0:P.kind[i]===4?2:(P.kind[i]>1?1:P.kind[i]);
   }
   aPP.needsUpdate=true; aPS.needsUpdate=true; aPA.needsUpdate=true; aPT.needsUpdate=true;
 }
@@ -1144,6 +1168,8 @@ function movePlayer(dt){
   const wx=(fx*mz+rx*mx)*sp, wz=(fz*mz+rz*mx)*sp;
   const acc=Math.min(1,(pl.ground?12:3.5)*dt*(imm>.3?.5:1));
   pl.vx+=(wx-pl.vx)*acc; pl.vz+=(wz-pl.vz)*acc;
+  { const a=net.on&&holder(); if(a){ if(!pl.held){ pl.held=true; say('Админ взял тебя за руку'); } followHolder(dt,a); return; } if(pl.held){ pl.held=false; say('Тебя отпустили'); } }
+  if(fly){ flyMove(dt,wx,wz); return; }
   /* the current pushes the player */
   let cx=0,cz=0;
   if(c>=0&&imm>.05){
@@ -1161,10 +1187,13 @@ function movePlayer(dt){
   if(imm>.15) pl.vy*=Math.exp(-2.5*dt*clamp(imm,0,1));
   const py0=pl.y; pl.y+=pl.vy*dt;
   if(pl.vy>0){ const Cc=ceilAt(pl.x,pl.z,py0); if(pl.y+1.8>Cc){ pl.y=Cc-1.8; pl.vy=0; } }
+  hard=Math.max(0,hard-dt); oobDrag(dt);
   if(pl.vy<pl.fv) pl.fv=pl.vy;
   let gh=supportAt(pl.x,pl.z,py0); if(gh<0) gh=maxH(pl.x,pl.z); const was=pl.ground;
+  { const os=oobSupport(Math.hypot(pl.vx,pl.vz)); if(os>gh) gh=os; }
   if(pl.y<=gh){
     if(!was&&pl.vy<-5) dip=Math.min(.22,-pl.vy*.014);
+    if(!was&&pl.vy<-11&&pl.imm<.3) hurt(Math.ceil((-pl.vy-11)*1.3));
     pl.y=gh; pl.vy=0; pl.ground=true;
   }else pl.ground=false;
   const spd=Math.hypot(pl.vx,pl.vz);
@@ -1260,14 +1289,14 @@ function updateArm(dt,t){
   arm.position.set(ax,ay,az); arm.rotation.set(rx,ry,rz); arm.scale.set(1,1,1+.7*lookK);
   arm.updateMatrix();
 }
-const swing=()=>{ if(pipeBtnUse()) return; if(slot===LAVA||slot===INFW){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
+const swing=()=>{ if(pipeBtnUse()) return; if(slot===LAVA||slot===INFW||slot===OOB){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
 
 /* ===================== inventory + bucket ===================== */
 const CAP=.8, BH=.22, BR=.115, BS=1.3;          /* capacity m3, height, inner radius, model scale */
 const SPV=.0015;                                 /* volume of one drop poured out of the bucket */
 let slot=0, lastBlock=0, bw=0, msgT=0, lastMsg='', pourHold=false, pourTimer=0, tiltK=0, wasFull=false;
-const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=15, HB_PAGE=6, INFW=12, LAVA=13;
-const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null,null,null,null,7], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
+const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=16, HB_PAGE=6, INFW=12, LAVA=13, OOB=15;
+const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null,null,null,null,7,null], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
 let shake=0, hbPage=0;
 let view3=false, camD=0;   /* third-person view */
 const eyeP=new THREE.Vector3(), tfw=new THREE.Vector3();
@@ -1275,14 +1304,17 @@ let sw=0, sqzHold=false, sqzTimer=0, sqzK=0, sqzAcc=0, crouchTog=false, crouchK=
 const msgEl=$('#msg'), bfill=$('#bfill'), slotEls=[...document.querySelectorAll('.slot[data-s]')];
 function say(t){ msgEl.textContent=t; msgT=3; }
 function select(i){
+  if((i===INFW||i===LAVA||i===OOB)&&surv()){ say('В режиме выживания бесконечных вёдер нет'); return; }
+  if((i===INFW||i===LAVA||i===OOB)&&!unlocked){ askPw(i); return; }
   slot=i; slotEls.forEach((e,k)=>e.classList.toggle('sel',k===i));
   { const sh=(id,v)=>{ const el=$(id); if(el) el.hidden=!v; };
-    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA); sh('#slv',i===LAVA); infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
+    const tool=i===1||i===SPG||i===FLT||i===PIPE||i===INFW||i===LAVA||i===OOB; sh('#brk',!tool); sh('#plc',!tool); sh('#pwa',i===INFW); sh('#plv',i===LAVA||i===OOB); sh('#slv',i===LAVA||i===OOB); infHold=false; sh('#ppl',i===PIPE); sh('#pbk',i===PIPE); sh('#sqz',i===SPG); sh('#ign',i===FLT); sh('#crf',i===9); }
   hbPage=Math.floor(i/HB_PAGE); showPage();
   if(i!==SPG){ sqzHold=false; sqzTimer=0; }   /* crouching stays on whatever you hold */
   if(isBlk(i)) lastBlock=blkOf(i);
   updatePlaceUI();
   if(i===INFW) say('Бесконечное ведро: держи «Лить» и целься камерой');
+  else if(i===OOB) say('Неньютоновская жидкость: беги по ней — держит, стой — утонешь');
   else if(i===LAVA) say('Ведро лавы: держи «Лить», «Убрать» — зачерпнуть. Лава + вода = обсидиан');
   else if(i===1) say('Смотри вниз на воду — ведро опустится в неё. Потяни камеру вверх — зачерпнёшь. Тап — вылить');
   else if(i===SPG) say('Губка: нажми «Присесть» и води камерой по луже или каплям — вода впитается. «Выжать» — вылить');
@@ -1302,7 +1334,7 @@ hbPrev.addEventListener('click',()=>{ hbPage=Math.max(0,hbPage-1); showPage(); }
 hbNext.addEventListener('click',()=>{ hbPage=Math.min(Math.ceil(HB_N/HB_PAGE)-1,hbPage+1); showPage(); });
 showPage();
 window.addEventListener('keydown',e=>{ if(!playing||typing(e)) return; const m=/^Digit([1-9])$/.exec(e.code); if(m) select(+m[1]-1); else if(e.code==='Digit0') select(9); else if(e.code==='Minus') select(10); else if(e.code==='Equal') select(PIPE); });
-canvas.addEventListener('wheel',e=>{ if(!playing) return; select((slot+(e.deltaY>0?1:HB_N-1))%HB_N); },{passive:true});
+canvas.addEventListener('wheel',e=>{ if(!playing) return; const st=e.deltaY>0?1:HB_N-1; let i=(slot+st)%HB_N; while(!unlocked&&(i===INFW||i===LAVA||i===OOB)) i=(i+st)%HB_N; select(i); },{passive:true});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 
@@ -1349,7 +1381,7 @@ function refreshColumn(x,z,old,newH){
   const sx=x-OX, sz=z-OZ;
   if(sx>=0&&sz>=0&&sx<W&&sz<D){
     ht[sz*W+sx]=newH; setGroundBlock(sx,sz);
-    if(newH>old) for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) { const c=(sz*S+dj)*n+sx*S+di; h[c]=0; L.h[c]=0; }   /* a new block pushes water and lava out of its cell */
+    if(newH>old) for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) { const c=(sz*S+dj)*n+sx*S+di; h[c]=0; L.h[c]=0; O.h[c]=0; }   /* a new block pushes water and lava out of its cell */
   }
   const cx=Math.floor(x/C), cz=Math.floor(z/C), lx=x-cx*C, lz=z-cz*C;
   rebuildChunk(cx,cz);
@@ -1423,6 +1455,7 @@ function rayTree(){
   return null;
 }
 function hitTree(tr){
+  if(deny('dig')) return;
   const key=tr.x+','+tr.z, hits=(cutHit.get(key)||0)+1, need=5;
   flash(tr.x+.5,tr.t+Math.min(1.6,tr.th-.5),tr.z+.5);
   if(hits<need){ cutHit.set(key,hits); net.event('hit',{k:key,n:hits}); say('Дерево: удар '+hits+' из '+need); return; }
@@ -1436,6 +1469,7 @@ function hitTree(tr){
   say('Дерево срублено: +'+tr.th+' древесины');
 }
 function breakBlock(){
+  if(deny('dig')) return;
   const tr=rayTree(); if(tr){ hitTree(tr); return; }
   const r=rayBlock(); if(!r) return;
   const fty=flAt(r.x,r.y,r.z);
@@ -1457,6 +1491,7 @@ function breakBlock(){
   flash(x+.5,y+.5,z+.5);
 }
 function placeBlock(type){
+  if(deny('place')) return;
   if(inv[type]<=0){ say('Нет блоков «'+BT[type].name+'» — сломай такой кнопкой «Ломать»'); return; }
   const r=rayBlock(); if(!r) return;
   const px=r.x+r.nx, py=r.y+r.ny, pz=r.z+r.nz, hp=getH(px,pz);   /* the block goes exactly where you aim: on the ground it joins its column, higher up it hangs in the air */
@@ -1494,7 +1529,7 @@ const selBox=new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:0
 function blockTypeAt(x,y,z){ const f=flAt(x,y,z); if(f!==undefined) return f; const t=getH(x,z), e=edits.get(x+','+z); return (e&&e.ty[y]!==undefined)?e.ty[y]:defType(y,t); }
 function updateTarget(){
   if(performance.now()<selHideUntil){ selBox.visible=false; return; }
-  const none=slot===1||slot===SPG||slot===INFW||slot===LAVA, tr=(none||slot===FLT)?null:rayTree();
+  const none=slot===1||slot===SPG||slot===INFW||slot===LAVA||slot===OOB, tr=(none||slot===FLT)?null:rayTree();
   if(tr){ selBox.visible=true; selBox.position.set(tr.x+.5,tr.t+tr.th/2,tr.z+.5); selBox.scale.set(.42,(tr.th+.04)/1.03,.42); return; }
   selBox.scale.set(1,1,1);
   let r=none?null:rayBlock();
@@ -1540,6 +1575,7 @@ const aboveFloor=(x,y,z)=>Math.max(y,surfAt(x-OX,z-OZ)+.08);   /* a drop is neve
 const sl={x:0,z:0,vx:0,vz:0,o:0,ov:0}; let spillAcc=0, firstB=true, rtime=0;
 
 function useBucket(){
+  if(deny('pour')) return;
   if(bw>.02) pourTimer=2.4; else say('Ведро пустое — опусти его в воду камерой');
 }
 /* take water out of the simulation around a point (the bucket filling up) */
@@ -1584,7 +1620,7 @@ function updateBucket(dt,t){
   const d=Math.max(dt,1/120);
   /* tilting: the bucket turns while the button is held (or after a tap) until it is empty */
   pourTimer=Math.max(0,pourTimer-dt);
-  const want=(pourHold||pourTimer>0)&&bw>.003;
+  const want=(pourHold||pourTimer>0)&&bw>.003&&may('pour');
   tiltK=clamp(tiltK+(want?1.2:-2)*dt,0,1);
   const tilt=1.95*tiltK*tiltK*(3-2*tiltK), dy=-.05*tiltK, dz=-.04*tiltK;
   /* bucket orientation: upright in the world (follows only yaw), held at the end of the hand */
@@ -1769,7 +1805,7 @@ spgPad.position.y=-.0505; spg.add(spgBody,spgPad);
 const sfillEl=$('#sfill'), sfillIc=slotEls[SPG]?slotEls[SPG].querySelector('span'):null;
 const spC0=[1,.82,.23], spC1=[.16,.48,.96];
 const spgW=new THREE.Vector3(), spgD=new THREE.Vector3();
-function squeezeTap(){ if(sw>.02) sqzTimer=1.5; else say('Губка сухая — присядь и води камерой по луже'); }
+function squeezeTap(){ if(deny('pour')) return; if(sw>.02) sqzTimer=1.5; else say('Губка сухая — присядь и води камерой по луже'); }
 /* where the crosshair meets water or ground, within arm's reach (crouching brings the floor within reach) */
 function wipeTarget(){
   camera.updateMatrixWorld(true);
@@ -1802,6 +1838,7 @@ function soakWater(x,z,rate,dt,cap){
   return got;
 }
 function updateSponge(dt,t){
+  if(!may('pour')){ sqzHold=false; sqzTimer=0; }
   lookSpd+=(lookAcc/Math.max(dt,1/120)-lookSpd)*Math.min(1,16*dt); lookAcc=0;
   sponMsgT=Math.max(0,sponMsgT-dt);
   const f=clamp(sw/SPCAP,0,1);
@@ -1980,7 +2017,7 @@ function explode(cx,cy,cz,own){
   addBoom(cx,cy,cz); blastWater(cx,cy,cz);
   selHideUntil=performance.now()+700; tapT=0; tapMat.opacity=0;
   const dxp=pl.x-cx, dyp=pl.y+1-cy, dzp=pl.z-cz, dp=Math.hypot(dxp,dyp,dzp), RK=TNT_R*2.2;
-  if(dp<RK){ const k=1-dp/RK, l=dp||1; pl.vx+=dxp/l*k*14; pl.vz+=dzp/l*k*14; pl.vy=Math.max(pl.vy,0)+dyp/l*k*9+k*3; pl.ground=false; shake=Math.max(shake,k+.2); }
+  if(dp<RK){ const k=1-dp/RK, l=dp||1; hurt(Math.round(k*18)); pl.vx+=dxp/l*k*14; pl.vz+=dzp/l*k*14; pl.vy=Math.max(pl.vy,0)+dyp/l*k*9+k*3; pl.ground=false; shake=Math.max(shake,k+.2); }
   else if(dp<TNT_R*5) shake=Math.max(shake,.25*(1-dp/(TNT_R*5)));
   if(!own) return;   /* the player who lit it changes the world; the others get the result as column updates */
   const R=TNT_R, cols=[], chain=[];
@@ -2011,6 +2048,7 @@ function onTnt(p){
   primeTnt(p.x,p.y,p.z,clamp(fin(p.f)?p.f:4,.1,6),false);
 }
 function igniteTnt(){
+  if(deny('dig')) return;
   const r=rayBlock(); if(!r){ say('Наведи огниво на динамит'); return; }
   const f=flAt(r.x,r.y,r.z); let ty;
   if(f!==undefined) ty=f; else{ const t=getH(r.x,r.z), e=edits.get(r.x+','+r.z); ty=(e&&e.ty[r.y]!==undefined)?e.ty[r.y]:defType(r.y,t); }
@@ -2047,7 +2085,7 @@ canvas.addEventListener('pointerdown',e=>{
     if(e.button===0&&slot===1){ if(bw>.02) pourHold=true; else useBucket(); }
     else if(e.button===0&&slot===SPG){ sqzHold=true; squeezeTap(); }
     else if(e.button===0&&slot===FLT){ useFlint(); }
-    else if(e.button===0&&(slot===INFW||slot===LAVA)){ infHold=true; }
+    else if(e.button===0&&(slot===INFW||slot===LAVA||slot===OOB)){ infHold=true; }
     return;
   }
   canvas.setPointerCapture(e.pointerId);
@@ -2093,8 +2131,8 @@ const jb=$('#jump');
 jb.addEventListener('pointerdown',e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); jumpBtn=true; hint.classList.add('gone'); });
 ['pointerup','pointercancel'].forEach(ev=>jb.addEventListener(ev,()=>{ jumpBtn=false; }));
 /* break / place buttons: act at once, then repeat while held */
-function doBreak(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
-function doPlace(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
+function doBreak(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA||slot===OOB){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
+function doPlace(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA||slot===OOB){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
 function holdBtn(el,fn){
   let tm=0;
   const stop=()=>{ clearInterval(tm); tm=0; el.classList.remove('on'); };
@@ -2141,8 +2179,8 @@ const infDir=new THREE.Vector3();
 function updateInf(dt,now){
   infBurst=Math.max(0,infBurst-dt);
   if(stream) stream.visible=false; calm=false;
-  const lv=slot===LAVA;
-  if(!(infHold||infBurst>0)||(slot!==INFW&&!lv)||!playing){ infAcc=0; infN=0; infBurst=0; return; }
+  const lv=slot===LAVA?1:slot===OOB?2:0;
+  if(!(infHold||infBurst>0)||(slot!==INFW&&!lv)||!playing||!may('pour')||surv()){ infAcc=0; infN=0; infBurst=0; return; }
   camera.getWorldDirection(infDir);
   const d=infDir, x=eyeP.x+d.x*.6, z=eyeP.z+d.z*.6, y=Math.max(eyeP.y+d.y*.6-.2,surfAt(x-OX,z-OZ)+.08);
   const vx=d.x*4.5, vy=d.y*4.5+.6, vz=d.z*4.5;
@@ -2151,7 +2189,7 @@ function updateInf(dt,now){
   const wide=wideFor(mult);
   if(wide){ calm=true; showStream(x,y,z,vx,vy,vz,lv,mult); }
   while(infAcc>=1){ infAcc--; infN++; infDrop(x,y,z,vx,vy,vz,lv,vol,wide,false); }
-  if(net.on&&infN&&now-infSent>150){ net.event('inf',{x:r2(x),y:r2(y),z:r2(z),vx:r2(vx),vy:r2(vy),vz:r2(vz),n:infN,lv:lv?1:0,m:r2(vol),r:r2(wide)}); infN=0; infSent=now; }
+  if(net.on&&infN&&now-infSent>150){ net.event('inf',{x:r2(x),y:r2(y),z:r2(z),vx:r2(vx),vy:r2(vy),vz:r2(vz),n:infN,lv,m:r2(vol),r:r2(wide)}); infN=0; infSent=now; }
 }
 const wideFor=m=>m>3?.55+Math.min(30,m)/30*1.05:0;   /* above 3x the pour is drawn as one stream and lands wide */
 let stream=null, calm=false, seen=0;
@@ -2168,25 +2206,25 @@ function showStream(x,y,z,vx,vy,vz,lv,mult){
     pos.set([px-_b0.x*w,py-_b0.y*w,pz-_b0.z*w,px+_b0.x*w,py+_b0.y*w,pz+_b0.z*w],k*6);
   }
   stream.geometry.attributes.position.needsUpdate=true;
-  stream.material.color.setHex(lv?0xff7a14:0x8fd2ff); stream.material.opacity=lv?.95:.72; stream.visible=true;
+  stream.material.color.setHex(lv===2?0xe8e2c8:lv?0xff7a14:0x8fd2ff); stream.material.opacity=lv?.95:.72; stream.visible=true;
 }
 function infDrop(x,y,z,vx,vy,vz,lv,vol,wide,remote){
   const j=()=>(Math.random()-.5)*.35;
-  if(lv) lavaOn=true;
-  spawn(x-OX+j()*.2,y,z-OZ+j()*.2,vx+j(),vy+j(),vz+j(),3,lv?4:3,(.09+Math.random()*.05)*Math.cbrt(vol));
+  if(lv===2) oobOn=true; else if(lv) lavaOn=true;
+  spawn(x-OX+j()*.2,y,z-OZ+j()*.2,vx+j(),vy+j(),vz+j(),3,lv===2?5:lv?4:3,(.09+Math.random()*.05)*Math.cbrt(vol));
   P.vol[pPtr]=vol; P.wide[pPtr]=wide;
   if(wide&&!(remote&&++seen%4===0)) P.size[pPtr]=0;   /* the stream shows it (friends still see a few drops) */
 }
 function onInf(p){
   if(!p||![p.x,p.y,p.z,p.vx,p.vy,p.vz].every(fin)) return;
   const k=clamp(p.n|0,0,48), c=v=>clamp(v,-8,8);
-  for(let i=0;i<k;i++) infDrop(p.x,p.y,p.z,c(p.vx),c(p.vy),c(p.vz),!!p.lv,clamp(fin(p.m)?p.m:1,1,5),clamp(fin(p.r)?p.r:0,0,1.6),true);
+  for(let i=0;i<k;i++) infDrop(p.x,p.y,p.z,c(p.vx),c(p.vy),c(p.vz),p.lv===2?2:p.lv?1:0,clamp(fin(p.m)?p.m:1,1,5),clamp(fin(p.r)?p.r:0,0,1.6),true);
 }
 
 /* ===================== lava: a second fluid that runs through the very same code as water ===================== */
 const OBS=7;
 const mkGeo=(attrs,idx)=>{ const g=new THREE.BufferGeometry(); for(const [nm,a] of attrs) g.setAttribute(nm,a); if(idx) g.setIndex(idx); g.setDrawRange(0,0); return g; };
-const L=(()=>{
+const makeFluid=()=>{
   const F=m=>new Float32Array(m);
   const o={h:F(NN),u:F(UN),w:F(UN),fu:F(UN),fw:F(UN),fo:F(NN),
     sPos:F(NV*3),sNor:F(NV*3),sDep:F(NV),sFoam:F(NV),sVel:F(NV*2),fPos:F(MAXSHEET*SEG*18),fFlux:F(MAXSHEET*SEG*6),fT:F(MAXSHEET*SEG*6)};
@@ -2196,22 +2234,26 @@ const L=(()=>{
   o.sGeo=mkGeo([['position',o.aSP],['normal',o.aSN],['aDepth',o.aSD],['aFoam',o.aSF],['aVel',o.aSV]],new THREE.BufferAttribute(sIdx,1));
   o.fGeo=mkGeo([['position',o.aFP],['aFlux',o.aFF],['aT',o.aFT]]);
   return o;
-})();
+};
+const L=makeFluid(), O=makeFluid();
 /* exchange the water arrays with the lava arrays; calling it twice puts everything back */
-function swapLava(){
+function swapFluid(L){
   [h,L.h]=[L.h,h]; [u,L.u]=[L.u,u]; [w,L.w]=[L.w,w]; [fu,L.fu]=[L.fu,fu]; [fw,L.fw]=[L.fw,fw]; [fo,L.fo]=[L.fo,fo];
   [sPos,L.sPos]=[L.sPos,sPos]; [sNor,L.sNor]=[L.sNor,sNor]; [sDep,L.sDep]=[L.sDep,sDep]; [sFoam,L.sFoam]=[L.sFoam,sFoam]; [sVel,L.sVel]=[L.sVel,sVel];
   [aSP,L.aSP]=[L.aSP,aSP]; [aSN,L.aSN]=[L.aSN,aSN]; [aSD,L.aSD]=[L.aSD,aSD]; [aSF,L.aSF]=[L.aSF,aSF]; [aSV,L.aSV]=[L.aSV,aSV]; [sGeo,L.sGeo]=[L.sGeo,sGeo];
   [fPos,L.fPos]=[L.fPos,fPos]; [fFlux,L.fFlux]=[L.fFlux,fFlux]; [fT,L.fT]=[L.fT,fT]; [aFP,L.aFP]=[L.aFP,aFP]; [aFF,L.aFF]=[L.aFF,aFF]; [aFT,L.aFT]=[L.aFT,aFT]; [fGeo,L.fGeo]=[L.fGeo,fGeo];
   lavaPass=!lavaPass;
 }
+function swapLava(){ swapFluid(L); }
+function withOob(fn){ oobPass=true; swapFluid(O); try{ fn(); }finally{ swapFluid(O); oobPass=false; } }
 function withLava(fn){ swapLava(); try{ fn(); }finally{ swapLava(); } }
 
-const lavaCache=new Map();
+const lavaCache=new Map(), oobCache=new Map();
+let oobOn=false;
 let lavaOn=false, lavaT=0, lavaWarn=0;
-function resetLava(){ for(const a of [L.h,L.u,L.w,L.fu,L.fw,L.fo]) a.fill(0); lavaCache.clear(); lavaOn=false; }
+function resetLava(){ for(const a of [L.h,L.u,L.w,L.fu,L.fw,L.fo]) a.fill(0); lavaCache.clear(); lavaOn=false; for(const a of [O.h,O.u,O.w,O.fu,O.fw,O.fo]) a.fill(0); oobCache.clear(); oobOn=false; }
 /* the window moves by (dx,dz) blocks: called before OX/OZ change */
-function shiftLava(dx,dz){
+function shiftFluid(L,lavaCache,dx,dz){
   for(let bz=0;bz<D;bz++)for(let bx=0;bx<W;bx++){
     if(bx-dx>=0&&bx-dx<W&&bz-dz>=0&&bz-dz<D) continue;
     const a=new Float32Array(S*S); let any=false;
@@ -2224,31 +2266,36 @@ function shiftLava(dx,dz){
     const p=key.split(','), bx=+p[0]-OX-dx, bz=+p[1]-OZ-dz;
     if(bx<0||bz<0||bx>=W||bz>=D) continue;
     for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) L.h[(bz*S+dj)*n+bx*S+di]=a[dj*S+di];
-    lavaCache.delete(key); lavaOn=true;
+    lavaCache.delete(key); if(L===O) oobOn=true; else lavaOn=true;
   }
 }
+function shiftLava(dx,dz){ shiftFluid(L,lavaCache,dx,dz); shiftFluid(O,oobCache,dx,dz); }
+function landOob(ci,cj,vy,vol,wide){ oobOn=true; withOob(()=>{ if(wide>0) landWide(ci,cj,BLAST_V*vol,wide); else landDrop(ci,cj,vy,BLAST_V*vol); }); }
 function landLava(ci,cj,vy,vol,wide){ lavaOn=true; withLava(()=>{ if(wide>0) landWide(ci,cj,BLAST_V*vol,wide); else landDrop(ci,cj,vy,BLAST_V*vol); }); }
 
 /* scoop lava up around the point under the crosshair */
-function scoopAt(x,z){
+function scoopAt(x,z,F){
+  F=F||L;
   const sx=x-OX, sz=z-OZ, R=1.1; let got=0;
   for(let j=Math.max(0,Math.floor((sz-R)/DX));j<=Math.min(n-1,Math.floor((sz+R)/DX));j++)
     for(let i=Math.max(0,Math.floor((sx-R)/DX));i<=Math.min(n-1,Math.floor((sx+R)/DX));i++)
-      if(Math.hypot((i+.5)*DX-sx,(j+.5)*DX-sz)<R){ const c=j*n+i; got+=L.h[c]; L.h[c]=0; }
+      if(Math.hypot((i+.5)*DX-sx,(j+.5)*DX-sz)<R){ const c=j*n+i; got+=F.h[c]; F.h[c]=0; }
   return got;
 }
 function scoopLava(){
+  if(deny('pour')) return;
+  const ob=slot===OOB, F=ob?O:L, what=ob?'жидкости':'лавы';
   camera.getWorldDirection(infDir);
   for(let d=.3;d<=REACH;d+=.1){
     const x=eyeP.x+infDir.x*d, y=eyeP.y+infDir.y*d, z=eyeP.z+infDir.z*d, c=cellAt(x,z);
-    if((c>=0&&L.h[c]>.001&&y<=G[c]+L.h[c]+.05)||y<getH(Math.floor(x),Math.floor(z))){
-      if(scoopAt(x,z)>0){ say('Лава зачерпнута'); net.event('scoop',{x:r2(x),z:r2(z)}); } else say('Тут нет лавы');
+    if((c>=0&&F.h[c]>.001&&y<=G[c]+F.h[c]+.05)||y<getH(Math.floor(x),Math.floor(z))){
+      if(scoopAt(x,z,F)>0){ say('Зачерпнуто'); net.event('scoop',{x:r2(x),z:r2(z),o:ob?1:0}); } else say('Тут нет '+what);
       return;
     }
   }
-  say('Наведи на лаву');
+  say('Наведи на лужу');
 }
-function onScoop(p){ if(p&&fin(p.x)&&fin(p.z)) scoopAt(p.x,p.z); }
+function onScoop(p){ if(p&&fin(p.x)&&fin(p.z)) scoopAt(p.x,p.z,p.o?O:L); }
 
 /* lava that touches water sets: a block of obsidian where there was enough lava, a thin film just goes out */
 const OBS_MIN=.06;   /* m3 of lava in one block column needed for a whole block */
@@ -2296,6 +2343,10 @@ const lavaFalls=new THREE.Mesh(L.fGeo,new THREE.ShaderMaterial({uniforms,side:TH
   fragmentShader:lavaNoise+`
   varying vec3 vW;
   void main(){ float k=vn(vec2((vW.x+vW.z)*4.,vW.y*2.+uTime*1.1)); gl_FragColor=vec4(molten(k),1.); }`}));
+const oobMat=f=>new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,vertexShader:'varying vec3 vW; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }',
+  fragmentShader:'precision highp float; varying vec3 vW; void main(){ float k=sin(vW.x*3.1+sin(vW.z*2.3))*sin(vW.z*2.7+vW.y*'+f+'); gl_FragColor=vec4(vec3(.91,.89,.80)+k*.045,1.); }'});
+const oobSurf=new THREE.Mesh(O.sGeo,oobMat('1.')), oobFalls=new THREE.Mesh(O.fGeo,oobMat('4.'));
+oobSurf.frustumCulled=false; oobFalls.frustumCulled=false; scene.add(oobSurf,oobFalls);
 lavaSurf.frustumCulled=false; lavaFalls.frustumCulled=false; scene.add(lavaSurf,lavaFalls);
 
 /* the bucket in the hand */
@@ -2304,8 +2355,8 @@ const lbkFill=new THREE.MeshBasicMaterial({color:0x3aa7e8,side:THREE.DoubleSide}
 { const body=new THREE.Mesh(new THREE.CylinderGeometry(.1,.08,.17,16,1,true),metal), top=new THREE.Mesh(new THREE.CircleGeometry(.095,16),lbkFill);
   top.rotation.x=-Math.PI/2; top.position.y=.065; lbk.add(body,top); }
 function updateLava(dt,t){
-  lbk.visible=slot===INFW||slot===LAVA;
-  if(lbk.visible){ lbkFill.color.setHex(slot===LAVA?0xff6a10:0x3aa7e8); lbk.position.set(0,0,-.78).applyMatrix4(arm.matrix); lbk.position.y+=.1; lbk.rotation.set(.35+(infHold?-.7:0),0,0); }
+  lbk.visible=slot===INFW||slot===LAVA||slot===OOB;
+  if(lbk.visible){ lbkFill.color.setHex(slot===LAVA?0xff6a10:slot===OOB?0xe8e2c8:0x3aa7e8); lbk.position.set(0,0,-.78).applyMatrix4(arm.matrix); lbk.position.y+=.1; lbk.rotation.set(.35+(infHold?-.7:0),0,0); }
   lavaT+=dt; if(lavaT>=.25){ lavaT=0; if(lavaOn) coolLava(); }
   lavaWarn=Math.max(0,lavaWarn-dt);
   const c=cellAt(pl.x,pl.z);
@@ -2367,7 +2418,7 @@ function applyCache(a,cache,list){
     if(bx>=0&&bz>=0&&bx<W&&bz<D) setBlock(a,bx,bz,v,true); else cache.set(e[0]+','+e[1],new Float32Array(S*S).fill(v));
   }
 }
-const snapshot=all=>({i:myId,ox:OX,oz:OZ,w:pack(h,all),l:pack(L.h,all)});
+const snapshot=all=>({i:myId,ox:OX,oz:OZ,w:pack(h,all),l:pack(L.h,all),o:pack(O.h,all)});
 function syncReset(){ sync.est=false; sync.since=performance.now(); sync.last=sync.hello=0; }
 function syncTick(now){
   if(!net.on||!net.ready||!net.ch) return;
@@ -2383,7 +2434,7 @@ function syncTick(now){
 function onHello(p){
   if(!p||!sync.est) return;
   for(const q of net.players.values()) if(q.est&&q.id!==p.i&&q.id<myId) return;   /* one player answers */
-  const m=snapshot(true); m.to=p.i; m.wc=packCache(wcache); m.lc=packCache(lavaCache); m.hits=[...cutHit];
+  const m=snapshot(true); m.to=p.i; m.wc=packCache(wcache); m.lc=packCache(lavaCache); m.oc=packCache(oobCache); m.rules=rules; m.hits=[...cutHit];
   net.event('sy',m);
 }
 function onSync(p){
@@ -2396,15 +2447,145 @@ function onSync(p){
   try{
     applyGrid(h,wcache,p.ox,p.oz,p.w,full);
     if(applyGrid(L.h,lavaCache,p.ox,p.oz,p.l,full)) lavaOn=true;
+    if(typeof p.o==='string'&&p.o.length<=20000&&applyGrid(O.h,oobCache,p.ox,p.oz,p.o,full)) oobOn=true;
   }catch(_){ return; }
   if(full){
-    applyCache(h,wcache,p.wc); applyCache(L.h,lavaCache,p.lc); lavaOn=true;
+    applyCache(h,wcache,p.wc); applyCache(L.h,lavaCache,p.lc); lavaOn=true; applyCache(O.h,oobCache,p.oc); oobOn=true; if(p.rules) onRules(p.rules);
     if(Array.isArray(p.hits)) for(const e of p.hits.slice(0,500)) if(Array.isArray(e)) onHit({k:e[0],n:e[1]});
     sync.est=true;
   }
 }
 function onHit(p){ if(p&&typeof p.k==='string'&&p.k.length<20&&p.n>0&&p.n<5) cutHit.set(p.k,p.n|0); }
 /*SYNC-END*/
+
+/*ADMIN-START*/
+/* the room's creator is the admin (remembered on that device); alone, you are your own admin */
+const rules={dig:true,place:true,pour:true,surv:false};
+let unlocked=false, pwSlot=0, fly=false, dwnBtn=false, hp=20, air=10, hurtT=0, hard=0, rulesSent=0;
+const isAdmin=()=>!net.on||!!(net.room&&store.get('w3d_adm_'+net.room.id)==='1');
+const surv=()=>net.on&&!isAdmin()&&rules.surv;
+const may=k=>!net.on||isAdmin()||rules[k];
+function deny(k){ if(may(k)) return false; say({dig:'Админ запретил копать',place:'Админ запретил ставить блоки',pour:'Админ запретил разливать'}[k]); return true; }
+function onRules(p){
+  if(!p||isAdmin()) return;
+  const was=surv();
+  for(const k of ['dig','place','pour','surv']) if(typeof p[k]==='boolean') rules[k]=p[k];
+  if(!rules.pour) infHold=false;
+  if(surv()!==was){
+    hp=20; air=10;
+    if(surv()){ fly=false; inv.fill(0); updateSlotsUI(); if(slot===INFW||slot===LAVA||slot===OOB) select(0); say('Админ включил режим выживания'); }
+    else say('Режим выживания выключен');
+  }
+}
+function sendRules(){ if(net.on&&isAdmin()) net.event('rules',rules); }
+function hurt(n_){
+  if(!surv()||n_<=0) return;
+  hp-=n_; shake=Math.max(shake,.3);
+  if(hp>0) return;
+  hp=20; air=10; pl.x=11.5+PAD; pl.z=12.5+PAD; pl.y=maxH(pl.x,pl.z)+.1; pl.vx=pl.vy=pl.vz=0; inv.fill(0); updateSlotsUI(); say('Ты погиб и вернулся на старт. Блоки потеряны');
+}
+function survTick(dt,now){
+  const sv=surv(), el=$('#hp'), fb=$('#flyBtn'), adm=isAdmin();
+  if(!adm) fly=false;
+  fb.hidden=!adm||!playing; fb.setAttribute('aria-pressed',String(fly)); $('#dwn').hidden=!fly||!playing;
+  el.hidden=!sv;
+  if(net.on&&adm&&now-rulesSent>5000){ rulesSent=now; sendRules(); }
+  if(!sv){ hp=20; air=10; return; }
+  const c=cellAt(pl.x,pl.z);
+  const under=c>=0&&((h[c]>.05&&pl.y+1.55<G[c]+h[c])||(O.h[c]>.05&&pl.y+1.55<G[c]+O.h[c]));
+  air=under?air-dt:Math.min(10,air+dt*4);
+  hurtT+=dt;
+  if(hurtT>=.8){ hurtT=0;
+    if(c>=0&&L.h[c]>.03&&pl.y<G[c]+L.h[c]) hurt(4);
+    else if(air<=0) hurt(2);
+    else if(hp<20) hp=Math.min(20,hp+.5);
+  }
+  const full=Math.ceil(hp/2);
+  el.textContent='❤️'.repeat(full)+'🖤'.repeat(10-full)+(air<9.9?'  🫧'+Math.max(0,Math.ceil(air)):'');
+}
+/* oobleck: stiff under a runner or a hard hit, slowly swallows whoever stands still */
+function oobSupport(spd){
+  const c=cellAt(pl.x,pl.z); if(c<0||O.h[c]<.12) return -1;
+  const top=G[c]+O.h[c];
+  if(pl.y<top-.3) return -1;
+  if(pl.y<=top+.02&&pl.vy<-5) hard=.25;
+  return (spd>3||hard>0)?top:-1;
+}
+function oobDrag(dt){
+  const c=cellAt(pl.x,pl.z); if(c<0||O.h[c]<.05) return false;
+  if(pl.y>=G[c]+O.h[c]-.05) return false;
+  const k=Math.exp(-(3+Math.hypot(pl.vx,pl.vz)*2)*dt); pl.vx*=k; pl.vz*=k;
+  if(pl.vy<-.35) pl.vy=-.35;
+  if((jumpBtn||keys.Space)) pl.vy=1.6;
+  return true;
+}
+function flyMove(dt,wx,wz){
+  pl.vx+=(wx*2-pl.vx)*Math.min(1,8*dt); pl.vz+=(wz*2-pl.vz)*Math.min(1,8*dt);
+  const nx=pl.x+pl.vx*dt; if(!blockedBody(nx,pl.y,pl.z)) pl.x=nx;
+  const nz=pl.z+pl.vz*dt; if(!blockedBody(pl.x,pl.y,nz)) pl.z=nz;
+  pl.vy=(((jumpBtn||keys.Space)?1:0)-((dwnBtn||keys.KeyC)?1:0))*7;
+  const py0=pl.y; pl.y=Math.min(MAXH+25,pl.y+pl.vy*dt);
+  if(pl.vy>0){ const cc=ceilAt(pl.x,pl.z,py0); if(pl.y+1.8>cc) pl.y=cc-1.8; }
+  let gh=supportAt(pl.x,pl.z,py0); if(gh<0) gh=maxH(pl.x,pl.z);
+  if(pl.y<gh) pl.y=gh;
+  pl.ground=false; pl.fv=0; pl.k=0;
+}
+function toggleFly(){ if(!isAdmin()) return; fly=!fly; pl.vy=0; say(fly?'Полёт: «Прыжок» — вверх, «Вниз» — вниз':'Полёт выключен'); }
+$('#flyBtn').onclick=toggleFly;
+window.addEventListener('keydown',e=>{ if(e.code==='KeyG'&&!e.repeat&&playing&&!typing(e)) toggleFly(); });
+{ const d=$('#dwn'); d.addEventListener('pointerdown',e=>{ e.preventDefault(); try{d.setPointerCapture(e.pointerId);}catch(_){} dwnBtn=true; }); ['pointerup','pointercancel','lostpointercapture'].forEach(v=>d.addEventListener(v,()=>{ dwnBtn=false; })); }
+/* password for the infinite water, lava and non-Newtonian fluid */
+function askPw(i){ pwSlot=i; infHold=false; try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(_){} $('#pwIn').value=''; $('#pwErr').textContent=''; $('#pwAsk').hidden=false; $('#pwIn').focus(); }
+function checkPw(){ if($('#pwIn').value.trim()!=='478'){ $('#pwErr').textContent='Неверный пароль'; return; } unlocked=true; $('#pwAsk').hidden=true; $('#pwIn').blur(); select(pwSlot); }
+$('#pwOk').onclick=checkPw; $('#pwNo').onclick=()=>{ $('#pwAsk').hidden=true; };
+$('#pwIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') checkPw(); });
+for(const [id,k] of [['#rDig','dig'],['#rPlace','place'],['#rPour','pour'],['#rSurv','surv']]) $(id).addEventListener('change',e=>{ rules[k]=e.target.checked; if(net.room) store.set('w3d_rules_'+net.room.id,JSON.stringify(rules)); sendRules(); });
+function fillAdmin(){
+  $('#admBox').hidden=!(net.on&&net.room&&isAdmin());
+  $('#rDig').checked=rules.dig; $('#rPlace').checked=rules.place; $('#rPour').checked=rules.pour; $('#rSurv').checked=rules.surv;
+}
+function loadRules(){
+  Object.assign(rules,{dig:true,place:true,pour:true,surv:false}); fly=false; hp=20;
+  if(!isAdmin()) return;
+  try{ const o=JSON.parse(store.get('w3d_rules_'+net.room.id)||'{}'); for(const k in rules) if(typeof o[k]==='boolean') rules[k]=o[k]; }catch(_){}
+}
+/* holding a player by the hand: the admin names the held player in its state messages, and that player's game follows the admin */
+let grabId=null;
+function grabTarget(){
+  let best=null, bd=4;
+  const fx=-Math.sin(pl.yaw), fz=-Math.cos(pl.yaw);
+  for(const r of net.players.values()){
+    if(!r.hasPos) continue;
+    const dx=r.x-pl.x, dz=r.z-pl.z, d=Math.hypot(dx,dz);
+    if(d<bd&&Math.abs(r.y-pl.y)<3&&(d<1.2||(dx*fx+dz*fz)/d>.5)){ best=r; bd=d; }
+  }
+  return best;
+}
+function toggleGrab(){
+  if(!net.on||!isAdmin()) return;
+  if(grabId){ grabId=null; say('Отпустил'); }
+  else{ const r=grabTarget(); if(!r){ say('Подойди к игроку'); return; } grabId=r.id; say('Держишь за руку: '+r.name); }
+  net.lastSend=0;
+}
+function holder(){ for(const r of net.players.values()) if(r.g===myId&&r.hasPos) return r; return null; }
+/* the held player walks at the admin's right side, wherever the admin goes */
+function followHolder(dt,a){
+  let x=a.x+Math.cos(a.yaw)*.75, z=a.z-Math.sin(a.yaw)*.75;
+  if(blockedBody(x,a.y,z)){ x=a.x; z=a.z; }
+  const far=Math.hypot(x-pl.x,z-pl.z)>6, k=far?1:Math.min(1,12*dt), ox=pl.x, oz=pl.z;
+  pl.x+=(x-pl.x)*k; pl.y+=(a.y-pl.y)*k; pl.z+=(z-pl.z)*k;
+  pl.vx=pl.vy=pl.vz=0; pl.fv=0; pl.ground=true;
+  const sp=far?0:Math.hypot(pl.x-ox,pl.z-oz)/Math.max(dt,1/120);
+  pl.k=Math.min(1,sp/4.3); pl.phase+=sp*dt*1.9;
+}
+function grabTick(){
+  if(grabId&&(!net.on||!isAdmin()||!net.players.has(grabId))) grabId=null;
+  const b=$('#grabBtn');
+  b.hidden=!playing||!net.on||!isAdmin()||(!grabId&&!grabTarget()); b.setAttribute('aria-pressed',String(!!grabId));
+}
+$('#grabBtn').onclick=toggleGrab;
+window.addEventListener('keydown',e=>{ if(e.code==='KeyH'&&!e.repeat&&playing&&!typing(e)) toggleGrab(); });
+/*ADMIN-END*/
 
 /*MP-START*/
 /* ===================== menu, skins, multiplayer (Supabase) ===================== */
@@ -2673,10 +2854,13 @@ function poseCore(r,dt,t){
     if(r.slot===1) ra=1.05+Math.sin(t*2)*.02; else if(r.slot>=2) ra=.55;
     if(r.swT>=0){ if(!r.own){ r.swT+=dt/.32; if(r.swT>=1) r.swT=-1; } if(r.swT>=0) ra+=Math.sin(r.swT*Math.PI)*1.5; }
     av.rarm.rotation.x=ra+.4*ck;
-    av.bucketM.visible=r.slot===1||r.slot===INFW||r.slot===LAVA; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT;
+    av.bucketM.visible=r.slot===1||r.slot===INFW||r.slot===LAVA||r.slot===OOB; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT;
     if(isBlk(r.slot)){ const c=BT[blkOf(r.slot)].top; av.blockM.material.color.setRGB(c[0],c[1],c[2]); }
     else if(r.slot===1) av.bucketM.rotation.x=r.tk*1.7;
   av.head.rotation.y=0; av.head.rotation.z=0; av.rarm.rotation.y=0; av.larm.rotation.y=0; av.rarm.rotation.z=0; av.larm.rotation.z=0; av.rleg.rotation.z=0; av.lleg.rotation.z=0;
+  const id=r.own?myId:r.id;
+  if(r.own?grabId:r.g){ av.rarm.rotation.set(0,0,.9); }
+  if((grabId===id)||[...net.players.values()].some(q=>q.g===id)){ av.larm.rotation.set(0,0,-.9); }
 }
 function updateRemotes(dt,t){
   for(const r of net.players.values()){
@@ -2959,6 +3143,7 @@ function pipeBtnUse(){
   setPipeOn(t.P,!t.P.on,true); return true;
 }
 function setPipeOn(P,on,send){
+  if(send&&deny('pour')) return;
   P.on=!!on; say(P.on?'Насос включён: заслонки открыты':'Насос выключен');
   if(swingT<0) swingT=0;
   if(send&&net.on) net.event('pipeon',{id:P.id,on:P.on?1:0});
@@ -2968,6 +3153,7 @@ const ghostFl=makeEnd(PM.ghost,0,false), ghostLine=new THREE.Line(new THREE.Buff
 ghostFl.visible=false; ghostLine.visible=false; ghostLine.frustumCulled=false; scene.add(ghostFl,ghostLine);
 function ghostOff(){ ghostFl.visible=false; ghostLine.visible=false; }
 function pipePlace(){
+  if(deny('place')) return;
   const a=aimPoint();
   if(!pipePend){
     pipePend={p:a.p.clone(),d:a.n.clone()};
@@ -2983,6 +3169,7 @@ function pipePlace(){
   say('Труба готова. Красная кнопка в середине включает насос: вода входит в синий конец и выходит из оранжевого');
 }
 function pipeBreak(){
+  if(deny('dig')) return;
   if(pipePend){ pipePend=null; say('Отменено'); return; }
   const t=pipeAimTarget();
   if(!t){ say('Наведите на трубу, чтобы убрать её'); return; }
@@ -3064,7 +3251,7 @@ function onState(p){
   if(!fin(p.x)||!fin(p.y)||!fin(p.z)||!fin(p.a)||!fin(p.p)) return;
   let r=net.players.get(p.i); if(!r) r=addRemote(p.i);
   r.seen=performance.now();
-  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1;
+  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1; r.g=typeof p.g==='string'?p.g.slice(0,64):null;
   if(!r.hasPos){ r.x=p.x; r.y=p.y; r.z=p.z; r.yaw=p.a; r.pitch=p.p; r.sw=p.w|0; r.hasPos=true; }
   else if((p.w|0)!==r.sw){ r.sw=p.w|0; r.swT=0; }
   if(p.po) applyPour(p.po);
@@ -3093,6 +3280,7 @@ function syncRoster(){
     const nm=String(m.name||'Игрок').slice(0,16); if(nm!==r.name){ r.name=nm; redrawTag(r); }
     const sk=String(m.skin||'p0').slice(0,64); if(sk!==r.skin){ r.skin=sk; r.av.setMat(skinMat(sk)); }
     if(fresh&&rain) net.event('rain',{on:true});
+    if(fresh) sendRules();
     if(fresh&&pipes.length) net.event('pipes',{list:pipes.map(pipeData)});
   }
   for(const [id,r] of net.players) if(!seen.has(id)&&now-r.seen>4000) removeRemote(id);
@@ -3105,6 +3293,7 @@ function netTick(now){
   if(!moved&&!net.pour&&!net.take&&net.sw===net.lsw&&tl===net.ltl&&cr===net.lcr&&slot===net.lslot&&now-net.lastSend<600) return;
   net.lastSend=now; net.lx=pl.x; net.ly=pl.y; net.lz=pl.z; net.lyaw=pl.yaw; net.lp=pl.pitch; net.lsw=net.sw; net.ltl=tl; net.lslot=slot; net.lcr=cr;
   const pay={i:myId,x:r2(pl.x),y:r2(pl.y),z:r2(pl.z),a:r2(pl.yaw),p:r2(pl.pitch),s:slot,w:net.sw,t:r2(tiltK),c:cr};
+  if(grabId) pay.g=grabId;
   if(net.pour){ const q=net.pour; pay.po={x:r2(q.x),y:r2(q.y),z:r2(q.z),vx:r2(q.vx),vy:r2(q.vy),vz:r2(q.vz),n:q.n}; net.pour=null; }
   if(net.take){ const q=net.take; pay.tk={x:r2(q.x),z:r2(q.z),v:Math.round(q.v*10000)/10000}; net.take=null; }
   net.ch.send({type:'broadcast',event:'st',payload:pay});
@@ -3156,7 +3345,7 @@ async function enterRoom(room){
     if(res.error) throw res.error;
     rows.push(...res.data); if(res.data.length<1000) break;
   }
-  syncReset(); net.room=room; net.on=true; net.ready=false; net.q=Promise.resolve(); net.players.clear();
+  syncReset(); net.room=room; loadRules(); net.on=true; net.ready=false; net.q=Promise.resolve(); net.players.clear();
   edits.clear();
   { const fl=roomFlags(room.name); SH=fl.deep?DEEP:0; riversOn=fl.rivers; }   /* old rooms keep their old, shallower world */
   for(const r of rows){
@@ -3173,6 +3362,7 @@ async function enterRoom(room){
     .on('broadcast',{event:'rain'},m=>onRain(m.payload))
     .on('broadcast',{event:'inf'},m=>onInf(m.payload))
     .on('broadcast',{event:'scoop'},m=>onScoop(m.payload))
+    .on('broadcast',{event:'rules'},m=>onRules(m.payload))
     .on('broadcast',{event:'sy'},m=>onSync(m.payload))
     .on('broadcast',{event:'hello'},m=>onHello(m.payload))
     .on('broadcast',{event:'hit'},m=>onHit(m.payload))
@@ -3213,6 +3403,7 @@ function openMenu(pause){
 }
 function closeMenu(){ menu.hidden=true; clearInterval(roomPoll); roomPoll=0; playing=true; }
 function fillPause(){
+  fillAdmin();
   const on=!!(net.on&&net.room); $('#roomInfo').hidden=!on;
   const box=$('#plist'); box.textContent=''; if(!on) return;
   $('#riName').textContent=cleanName(net.room.name); $('#riCode').textContent=net.room.code;
@@ -3251,6 +3442,7 @@ async function doCreate(){
     setStatus('Создаём комнату…');
     const nm=($('#roomName').value.trim()||('Комната '+myName)).slice(0,30);
     const room=await createRoom(nm,$('#roomPub').checked,$('#roomRiv').checked);
+    store.set('w3d_adm_'+room.id,'1');
     busy=false; await joinRoom(room);
   }catch(e){ setStatus(errText(e)); }
   finally{ busy=false; setBusy(false); }
@@ -3343,18 +3535,18 @@ function adaptQuality(ms){
   const next=avg>36?Math.max(PR_MIN,pr-.15):(avg<19?Math.min(PR_MAX,pr+.1):pr);
   if(next!==pr){ pr=next; renderer.setPixelRatio(pr); resize(); }
 }
-const xhEl=$('#xh'), volEl=$('#vol'), cnEl=$('#cn'), uw=$('#uw'); let wasUnder=false;
+const xhEl=$('#xh'), volEl=$('#vol'), cnEl=$('#cn'), uw=$('#uw'); let wasUnder=0;
 function frame(now){
   adaptQuality(now-last); const fdt=Math.min(.05,(now-last)/1000); last=now;
   maybeShift();
   if(!playing) pl.yaw+=fdt*.07;   /* the menu shows the world slowly turning */
   movePlayer(fdt); playerWater(fdt);
   acc+=fdt; let steps=0;
-  while(acc>=DT&&steps<MAXSTEPS){ step(); if(lavaOn) withLava(step); acc-=DT; steps++; }
+  while(acc>=DT&&steps<MAXSTEPS){ step(); if(lavaOn) withLava(step); if(oobOn) withOob(step); acc-=DT; steps++; }
   if(steps===MAXSTEPS) acc=0;
   meshT+=fdt;
-  if(!PHONE||(++meshN&1)){ const mt=meshT; meshT=0; buildSurface(mt); buildFalls(mt); if(lavaOn) withLava(()=>{ buildSurface(mt); buildFalls(mt); }); }   /* phones rebuild the liquid meshes every other frame */
-  lavaSurf.visible=lavaFalls.visible=lavaOn; updateParticles(fdt,fdt);
+  if(!PHONE||(++meshN&1)){ const mt=meshT; meshT=0; buildSurface(mt); buildFalls(mt); if(lavaOn) withLava(()=>{ buildSurface(mt); buildFalls(mt); }); if(oobOn) withOob(()=>{ buildSurface(mt); buildFalls(mt); }); }   /* phones rebuild the liquid meshes every other frame */
+  lavaSurf.visible=lavaFalls.visible=lavaOn; oobSurf.visible=oobFalls.visible=oobOn; updateParticles(fdt,fdt);
   uniforms.uTime.value=now/1000;
   uniforms.uFoam.value+=((calm?.15:1)-uniforms.uFoam.value)*Math.min(1,2*fdt);
   const bob=pl.ground?Math.sin(pl.phase*2)*.03*pl.k:0;
@@ -3377,12 +3569,15 @@ function frame(now){
   sky.position.copy(camera.position);
   sun.position.set(pl.x+18,pl.y+34,pl.z+14); sun.target.position.set(pl.x,pl.y,pl.z);
   const ec=cellAt(pl.x,pl.z), under=ec>=0&&h[ec]>.05&&camera.position.y<G[ec]+h[ec];
-  if(under!==wasUnder){
-    wasUnder=under; uw.style.opacity=under?1:0;
-    scene.fog.color.set(under?0x2a7fa8:FOG); scene.fog.near=under?.5:20; scene.fog.far=under?16:FAR;
+  /* head inside lava: the same effect as under water, only red and much thicker */
+  const lc=cellAt(camera.position.x,camera.position.z), inLava=lc>=0&&L.h[lc]>.05&&camera.position.y<G[lc]+L.h[lc]+.05&&camera.position.y>G[lc]-.3;
+  const medium=inLava?2:under?1:0;
+  if(medium!==wasUnder){
+    wasUnder=medium; uw.style.opacity=medium===1?1:0; $('#ul').style.opacity=medium===2?1:0;
+    scene.fog.color.set(medium===2?0xb01c00:medium===1?0x2a7fa8:FOG); scene.fog.near=medium===2?.1:medium?.5:20; scene.fog.far=medium===2?5:medium?16:FAR;
   }
   updateChunks(now); updateArm(fdt,now/1000); updateBucket(fdt,now/1000); armWorld(fdt,now/1000);
-  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); netTick(now); syncTick(now);
+  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); netTick(now); syncTick(now); grabTick(); survTick(fdt,now);
   if(++fr%12===0){
     let s=0; for(let i=0;i<NN;i++) s+=h[i];
     volEl.textContent=Math.round(s*DX*DX).toLocaleString('ru-RU'); cnEl.textContent=chunks.size;
