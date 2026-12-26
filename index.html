@@ -9,14 +9,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#d3e6f4;color:var(--te
 .badge{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
 .badge b{font-weight:700}.badge p{margin:3px 0 0;font-size:12px;color:var(--muted)}.badge h1{margin:0;font-size:15px}
 .pill{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 10px);height:38px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:600 13px system-ui;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#emBtn,#viewBtn{top:calc(env(safe-area-inset-top,0px) + 56px);width:44px;padding:0;font-size:18px;line-height:1}
-#viewBtn{right:calc(max(12px,env(safe-area-inset-right)) + 54px)}
-#emWheel{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(6,18,32,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.emw{position:relative;width:300px;height:300px}
-.emi{position:absolute;width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 9.5px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-sizing:border-box;cursor:pointer}
-.emi .e{font-size:26px;line-height:1}
-.emi:disabled{opacity:.3;cursor:default}
-.emc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:rgba(9,22,38,.92);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;font:600 12px system-ui;color:var(--muted);padding:8px;box-sizing:border-box;pointer-events:none}
+#viewBtn{top:calc(env(safe-area-inset-top,0px) + 56px);width:44px;padding:0;font-size:18px;line-height:1}
 #fsBtn{right:calc(max(12px,env(safe-area-inset-right)) + 86px);width:44px;padding:0;font-size:18px;line-height:1}
 .pill[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:transparent}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);max-width:calc(100% - 32px);box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:12px;line-height:1.35;text-align:center;pointer-events:none;transition:opacity .6s}
@@ -126,13 +119,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#d3e6f4;color:var(--te
 @media (prefers-reduced-motion:reduce){.mb{transition:none}}
 body:has(#menu:not([hidden])) #hint{visibility:hidden}
 @media (max-height:440px){.mbox{padding:12px 16px 14px}.mbox:before{margin:-4px 0 8px}#logo{max-width:210px}.lbl{display:none}.fld{height:38px}.chk{margin-top:6px}.mb{height:40px}.mb.big{height:46px}.bt small{display:none}.bi{width:30px;height:30px}}
+.mb[aria-pressed=true]{border:2px solid #7fe3ff;background:linear-gradient(180deg,#2f6f9e,#1f4a70)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style></head><body>
 <canvas id="c" aria-label="Мир от первого лица"></canvas>
 <div id="uw"></div><div id="xh"></div>
 <div id="fail" hidden>Не удалось запустить 3D. Откройте страницу в браузере с поддержкой WebGL.</div>
 <div class="badge"><h1>FLOWCRAFT</h1><p>чанков <b id="cn">0</b> · воды <b id="vol">0</b> м³</p></div>
 <button class="pill" id="rainBtn" aria-pressed="false">Дождь</button>
-<button class="pill" id="emBtn" aria-label="Эмоции" title="Эмоции (G)" aria-pressed="false">😎</button>
 <button class="pill" id="viewBtn" aria-label="Вид от 3-го лица" title="Вид от 3-го лица (V)" aria-pressed="false">👁</button>
 <button class="pill" id="fsBtn" aria-label="Полный экран" title="Полный экран (F)">⛶</button>
 <div id="hint">Слева — идти, справа — смотреть. Слот 2 — ведро: подойди к воде, смотри вниз на воду — ведро опустится в неё, потяни камеру вверх — зачерпнёшь. Тап (на ПК — зажать мышь) — вылить.<br>Кнопки справа: «Ломать» — сломать блок (он прилетит в инвентарь, кнопку можно держать), «Ставить» — поставить выбранный блок (слоты 3–8). Дерево: наведи на ствол и бей «Ломать» 5 раз — получишь древесину (слот 8).<br>«Присесть» (или клавиша C) доступно всегда. Слот 9 — губка: води камерой по луже или каплям — губка впитает воду и посинеет. «Выжать» — вылить воду из губки.<br>Блоки теперь можно ставить и в воздухе. Динамит (слот 0): «Создать» (2 песка + 1 камень), «Ставить»; огниво (слот −) — «Поджечь», потом отбегай! Стрелки ◀ ▶ листают инвентарь.<br>Последняя страница: бесконечное ведро воды («Лить» — держать), ведро лавы («Лить» — держать, «Убрать» — зачерпнуть) и обсидиан. Лава + вода = обсидиан.<br>ПК: WASD, мышь, пробел — прыжок, Shift — бег, 1–9, 0, − — слоты, C — присесть, Q — сломать (с губкой — выжать), E — поставить, F — полный экран.</div>
@@ -163,7 +157,8 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <label class="chk"><input type="checkbox" id="solRiv" checked>Речки в мире</label>
 <button class="mb big pri" id="bSolo"><span class="bi">▶</span><span class="bt"><b>Одиночная игра</b><small>Свой мир без ограничений</small></span></button>
 <button class="mb big lav" id="bMulti"><span class="bi">👥</span><span class="bt"><b>Мультиплеер</b><small>Играй с друзьями, до 10 человек</small></span></button>
-<button class="mb" id="bSkin"><canvas id="mini" width="32" height="64" style="width:16px;height:32px"></canvas>Скин</button>
+<div class="two"><button class="mb" id="bSkin"><canvas id="mini" width="32" height="64" style="width:16px;height:32px"></canvas>Скин</button>
+<button class="mb" id="bSet">⚙ Настройки</button></div>
 </section>
 
 <section class="scr" id="sMulti" hidden>
@@ -180,6 +175,20 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <button class="mb" data-back>Назад</button>
 </section>
 
+<section class="scr" id="sSet" hidden>
+<span class="lbl">Графика</span>
+<button class="mb big" id="gFast" aria-pressed="false"><span class="bi">⚡</span><span class="bt"><b>Быстрая</b><small>Оптимизированная, меньше лагов</small></span></button>
+<button class="mb big" id="gOld" aria-pressed="false"><span class="bi">✨</span><span class="bt"><b>Как раньше</b><small>Графика прошлой версии</small></span></button>
+<p class="note">Меняется сразу. Только сглаживание на телефоне переключится после перезапуска игры. На компьютере режимы почти не отличаются.</p>
+<label class="chk"><input type="checkbox" id="isR13">У меня Redmi 13C</label>
+<div id="r13Box" hidden>
+<label class="lbl" for="fillSpd">Скорость бесконечного ведра: <b id="fillVal"></b></label>
+<input type="range" id="fillSpd" min="0" max="33" step="1" style="width:100%;height:34px;accent-color:#2fb8ee">
+</div>
+<p class="note" id="r13Note">Настройка скорости ведра доступна только на Redmi 13C. Если игра не узнала телефон, поставьте галочку.</p>
+<button class="mb pri" id="bSetOk">Готово</button>
+</section>
+
 <section class="scr" id="sSkin" hidden>
 <canvas class="skbig" id="skinBig" width="96" height="192"></canvas>
 <div id="skinGrid"></div>
@@ -194,12 +203,12 @@ body:has(#menu:not([hidden])) #hint{visibility:hidden}
 <div id="plist"></div>
 <button class="mb pri" id="bResume">Продолжить</button>
 <button class="mb" id="bSkinP">Скин</button>
+<button class="mb" id="bSetP">⚙ Настройки</button>
 <button class="mb" id="bLeave">Выйти в главное меню</button>
 </section>
 </div>
 </div>
 
-<div id="emWheel" hidden><div class="emw" id="emw"></div></div>
 <div id="skAsk" hidden role="dialog" aria-modal="true" aria-labelledby="skAskT"><div class="askbox"><b id="skAskT">Это скин Майнкрафта?</b><p>«Да» — готовый скин 64×64, всё как обычно. «Нет» — это просто фото: оно останется чётким, без пикселей, и его увидят все игроки.</p><button class="mb pri" id="skYes">Да, это скин</button><button class="mb" id="skNo">Нет, это фото</button><button class="mb" id="skCancel">Отмена</button></div></div>
 <div id="hb" role="toolbar" aria-label="Инвентарь"><button class="hbar" id="hbPrev" aria-label="Назад по инвентарю">◀</button><button class="slot sel" data-s="0" aria-label="Рука"><span>✋</span><small>1</small></button><button class="slot" data-s="1" aria-label="Ведро"><span>🪣</span><i id="bfill"></i><small>2</small></button><button class="slot" data-s="2" aria-label="Трава"><span class="sw" style="--c:#5fa13f"></span><em>0</em><small>3</small></button><button class="slot" data-s="3" aria-label="Земля"><span class="sw" style="--c:#735233"></span><em>0</em><small>4</small></button><button class="slot" data-s="4" aria-label="Камень"><span class="sw" style="--c:#80858c"></span><em>0</em><small>5</small></button><button class="slot" data-s="5" aria-label="Песок"><span class="sw" style="--c:#d6c485"></span><em>0</em><small>6</small></button><button class="slot" data-s="6" aria-label="Снег"><span class="sw" style="--c:#f2f7ff"></span><em>0</em><small>7</small></button><button class="slot" data-s="7" aria-label="Древесина"><span class="sw" style="--c:#bd8a4f"></span><em>0</em><small>8</small></button><button class="slot" data-s="8" aria-label="Губка"><span>🧽</span><i id="sfill"></i><small>9</small></button><button class="slot" data-s="9" aria-label="Динамит"><span class="sw" style="--c:#cc2a1e"></span><em>0</em><small>0</small></button><button class="slot" data-s="10" aria-label="Огниво"><span>🔥</span><small>−</small></button><button class="slot" data-s="11" aria-label="Труба"><span>🚰</span><small>=</small></button><button class="slot" data-s="12" aria-label="Бесконечное ведро воды"><span>🪣</span><em>∞</em></button><button class="slot" data-s="13" aria-label="Ведро лавы"><span>🌋</span><em>∞</em></button><button class="slot" data-s="14" aria-label="Обсидиан"><span class="sw" style="--c:#2a1a42"></span><em>0</em></button><button class="hbar" id="hbNext" aria-label="Дальше по инвентарю">▶</button></div>
 <script>
@@ -249,7 +258,11 @@ const edits=new Map();               /* "x,z" -> {h: new column height, ty: {y: 
 const DEEP=16, MAXH=40+DEEP;   /* the ground is lifted by SH blocks of rock, so you can dig DEEP blocks lower than before (SH=0 only in old rooms) */
 let SH=DEEP, riversOn=true, worldSH=-1, worldRivers=null;
 const wcache=new Map();              /* water left behind in blocks outside the window (frozen until you come back) */
-const G0=9.8, DT=0.012, THIN=0.0008, MAN=0.012, VMAX=8, WET=0.002, OUT=-50;
+const TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+let HQ=false; try{ HQ=localStorage.getItem('w3d_hq')==='1'; }catch(_){}   /* setting: the graphics of the previous version */
+let PHONE=TOUCH&&!HQ;   /* phones such as Redmi 13C get lighter settings unless the player asks for the old picture */
+let DT=PHONE?0.016:0.012;
+const G0=9.8, THIN=0.0008, MAN=0.012, VMAX=8, WET=0.002, OUT=-50;
 const ht=new Uint8Array(W*D);
 const G=new Float32Array(NN); let h=new Float32Array(NN);
 const LAVA_VISC=14, LAVA_STICK=4;   /* thickness of lava: drag, and how deep it must be to creep over dry ground */
@@ -483,18 +496,19 @@ function step(){
 function warm(k){ for(let i=0;i<k;i++) step(); }
 
 /* ===================== three.js setup (first person) ===================== */
-const C=11, RD=5, FAR=C*RD-3, FOG=0xd3e6f4, FOV=72;
+const C=11; let RD=PHONE?4:5, FAR=C*RD-3; const FOG=0xd3e6f4, FOV=72;
 let renderer;
-try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true}); }catch(e){ $('#fail').hidden=false; return; }
-const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);   /* phones such as Redmi 13C: draw fewer pixels */
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,PHONE?1.25:2));
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:!PHONE,powerPreference:'high-performance'}); }catch(e){ $('#fail').hidden=false; return; }
+const PR_MAX=Math.min(window.devicePixelRatio||1,TOUCH?1.25:2), PR_MIN=Math.min(PR_MAX,.75);
+let pr=PR_MAX; renderer.setPixelRatio(pr);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=PHONE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+if(PHONE) renderer.shadowMap.autoUpdate=false;   /* shadows are redrawn every third frame */
 renderer.autoClear=false;
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(FOG,20,FAR);
 const camera=new THREE.PerspectiveCamera(FOV,1,.05,400); camera.rotation.order='YXZ';
 scene.add(new THREE.HemisphereLight(0xdcecff,0x7a8a70,.82));
 const sun=new THREE.DirectionalLight(0xfff3dc,.85);
-sun.castShadow=true; sun.shadow.mapSize.set(PHONE?512:1024,PHONE?512:1024); sun.shadow.bias=-.0008;
+sun.castShadow=true; sun.shadow.mapSize.set(TOUCH?512:1024,TOUCH?512:1024); sun.shadow.bias=-.0008;
 const shc=sun.shadow.camera; shc.left=-26;shc.right=26;shc.top=26;shc.bottom=-26;shc.near=1;shc.far=110;
 scene.add(sun,sun.target);
 
@@ -751,7 +765,7 @@ let aSP=dyn(new THREE.BufferAttribute(sPos,3)), aSN=dyn(new THREE.BufferAttribut
 sGeo.setAttribute('position',aSP); sGeo.setAttribute('normal',aSN); sGeo.setAttribute('aDepth',aSD); sGeo.setAttribute('aFoam',aSF); sGeo.setAttribute('aVel',aSV);
 sGeo.setIndex(new THREE.BufferAttribute(sIdx,1));
 sGeo.setDrawRange(0,0);
-const uniforms={uTime:{value:0},uScale:{value:600}};
+const uniforms={uTime:{value:0},uScale:{value:600},uFoam:{value:1}};
 const surfMat=new THREE.ShaderMaterial({
   uniforms,transparent:true,depthWrite:false,side:THREE.DoubleSide,
   vertexShader:`
@@ -765,7 +779,7 @@ const surfMat=new THREE.ShaderMaterial({
     }`,
   fragmentShader:`
     precision highp float;
-    uniform float uTime;
+    uniform float uTime; uniform float uFoam;
     varying vec3 vW; varying vec3 vN; varying float vD; varying float vF; varying vec2 vV;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -798,7 +812,7 @@ const surfMat=new THREE.ShaderMaterial({
       float nz=vn(vW.xz*7.+vec2(t*.3,-t*.2))*.6+vn(vW.xz*15.-vec2(t*.2))*.4;
       float foam=smoothstep(.35,.8,vF*(.5+nz));
       float shore=(1.-smoothstep(.015,.1,vD))*smoothstep(.25,.6,nz)*.6;
-      foam=clamp(foam+shore,0.,1.);
+      foam=clamp((foam+shore)*uFoam,0.,1.);
       col=mix(col,vec3(.96,.99,1.),foam*.85);
       a=mix(a,.95,foam);
       a*=max(smoothstep(0.,.004,vD),shore);
@@ -815,6 +829,8 @@ const gE=(c2,e0)=>{ /* neighbour eta if it is connected to the same water body, 
   const h2=h[c2]; if(h2<WET) return NaN;
   const e2=G[c2]+h2; return Math.abs(e2-e0)<.5?e2:NaN;
 };
+/* send the video chip only the vertices in use, not the whole (mostly empty) buffer */
+const upload=(a,verts)=>{ a.updateRange.offset=0; a.updateRange.count=Math.max(1,verts)*a.itemSize; a.needsUpdate=true; };
 function buildSurface(dt){
   /* foam: spawn in fast water, decay, blur, drop where water is gone */
   const kdec=Math.exp(-dt*1.8);
@@ -867,7 +883,7 @@ function buildSurface(dt){
   }
   wetCells=q;
   sGeo.setDrawRange(0,q*6);
-  aSP.needsUpdate=true; aSN.needsUpdate=true; aSD.needsUpdate=true; aSF.needsUpdate=true; aSV.needsUpdate=true;
+  for(const a of [aSP,aSN,aSD,aSF,aSV]) upload(a,q*4);
 }
 
 /* ---------- falling sheets over cliffs ---------- */
@@ -902,7 +918,7 @@ scene.add(falls);
 
 /* ---------- spray and rain particles ---------- */
 const MAXP=2600;
-const P={x:new Float32Array(MAXP),y:new Float32Array(MAXP),z:new Float32Array(MAXP),vx:new Float32Array(MAXP),vy:new Float32Array(MAXP),vz:new Float32Array(MAXP),life:new Float32Array(MAXP),kind:new Uint8Array(MAXP),size:new Float32Array(MAXP)};
+const P={x:new Float32Array(MAXP),y:new Float32Array(MAXP),z:new Float32Array(MAXP),vx:new Float32Array(MAXP),vy:new Float32Array(MAXP),vz:new Float32Array(MAXP),life:new Float32Array(MAXP),kind:new Uint8Array(MAXP),size:new Float32Array(MAXP),vol:new Float32Array(MAXP),wide:new Float32Array(MAXP)};
 const pPos=new Float32Array(MAXP*3), pSize=new Float32Array(MAXP), pAlpha=new Float32Array(MAXP), pTint=new Float32Array(MAXP);
 const pGeo=new THREE.BufferGeometry();
 const aPP=dyn(new THREE.BufferAttribute(pPos,3)), aPS=dyn(new THREE.BufferAttribute(pSize,1)), aPA=dyn(new THREE.BufferAttribute(pAlpha,1)), aPT=dyn(new THREE.BufferAttribute(pTint,1));
@@ -937,7 +953,7 @@ function spawn(x,y,z,vx,vy,vz,life,kind,size){
     pPtr=(pPtr+1)%MAXP;
     if(P.life[pPtr]<=0){
       P.x[pPtr]=x;P.y[pPtr]=y;P.z[pPtr]=z;P.vx[pPtr]=vx;P.vy[pPtr]=vy;P.vz[pPtr]=vz;
-      P.life[pPtr]=life;P.kind[pPtr]=kind;P.size[pPtr]=size;return;
+      P.life[pPtr]=life;P.kind[pPtr]=kind;P.size[pPtr]=size;P.vol[pPtr]=1;P.wide[pPtr]=0;return;
     }
   }
 }
@@ -960,6 +976,15 @@ function landDrop(ci,cj,vy,vol){
   h[c]+=dh*(1-share);
   if(vy<-4&&Math.random()<.07) spray((ci+.5)*DX,top+.03,(cj+.5)*DX,1.2,2);
 }
+/* a heavy pour: spread the water over a smooth round patch (no tall spike, no splash specks) */
+function landWide(ci,cj,vol,R){
+  const r=Math.ceil(R/DX), top=G[cj*n+ci]+h[cj*n+ci]+.3, cells=[]; let sum=0;
+  for(let j=Math.max(0,cj-r);j<=Math.min(n-1,cj+r);j++)for(let i=Math.max(0,ci-r);i<=Math.min(n-1,ci+r);i++){
+    const q=((i-ci)**2+(j-cj)**2)*DX*DX/(R*R), c=j*n+i; if(q>=1||G[c]>top) continue;
+    const wt=(1-q)*(1-q); cells.push(c,wt); sum+=wt;
+  }
+  for(let k=0;k<cells.length;k+=2) h[cells[k]]+=vol/(DX*DX)*cells[k+1]/sum;
+}
 let rainAcc=0, rain=false;
 function updateParticles(dt,simDt){
   if(rain){
@@ -977,13 +1002,13 @@ function updateParticles(dt,simDt){
       const c=cj*n+ci, surf=G[c]+Math.max(h[c],L.h[c]);
       if(P.y[i]<surf+.02){
         if(P.kind[i]!==1&&P.y[i]-P.vy[i]*dt<G[c]-.02&&P.y[i]>G[c]-.3){ P.x[i]-=P.vx[i]*dt; P.z[i]-=P.vz[i]*dt; P.vx[i]*=-.15; P.vz[i]*=-.15; }
-        else{ if(simDt>0){ if(P.kind[i]===1) h[c]+=.12; else if(P.kind[i]===2) landDrop(ci,cj,P.vy[i]); else if(P.kind[i]===3) landDrop(ci,cj,P.vy[i],BLAST_V); } if(P.kind[i]===4) landLava(ci,cj,P.vy[i]); P.life[i]=0; }
+        else{ if(simDt>0){ if(P.kind[i]===1) h[c]+=.12; else if(P.kind[i]===2) landDrop(ci,cj,P.vy[i]); else if(P.kind[i]===3) { if(P.wide[i]>0) landWide(ci,cj,BLAST_V*P.vol[i],P.wide[i]); else landDrop(ci,cj,P.vy[i],BLAST_V*P.vol[i]); } } if(P.kind[i]===4) landLava(ci,cj,P.vy[i],P.vol[i],P.wide[i]); P.life[i]=0; }
       }
     }
     if(P.life[i]<=0){pAlpha[i]=0;pPos[i*3+1]=-100;continue;}
     pPos[i*3]=P.x[i]; pPos[i*3+1]=P.y[i]; pPos[i*3+2]=P.z[i];
     pSize[i]=P.size[i];
-    pAlpha[i]=P.kind[i]===1?.55:Math.min(1,P.life[i]/.3)*.85;
+    pAlpha[i]=P.size[i]===0?0:P.kind[i]===1?.55:Math.min(1,P.life[i]/.3)*.85;
     pTint[i]=P.kind[i]===4?2:(P.kind[i]>1?1:P.kind[i]);
   }
   aPP.needsUpdate=true; aPS.needsUpdate=true; aPA.needsUpdate=true; aPT.needsUpdate=true;
@@ -1062,7 +1087,7 @@ function buildFalls(simDt){
   emitFaces(fA,false,n+1,n,n+1,simDt);
   emitFaces(fB,true,n,n+1,n,simDt);
   fGeo.setDrawRange(0,fv);
-  aFP.needsUpdate=true; aFF.needsUpdate=true; aFT.needsUpdate=true;
+  for(const a of [aFP,aFF,aFT]) upload(a,fv);
 }
 
 /* ---------- markers ---------- */
@@ -1113,7 +1138,6 @@ function movePlayer(dt){
   let mx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+stick.x;
   let mz=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)-stick.y;
   const len=Math.hypot(mx,mz); if(len>1){mx/=len;mz/=len;}
-  if(emOn&&(len>.3||jumpBtn||keys.Space)) stopEmote();   /* moving or jumping ends an emote */
   pl.sprint=(!!(keys.ShiftLeft||keys.ShiftRight)||len>.92&&stick.x*stick.x+stick.y*stick.y>.85)&&crouchK<.3;
   const sp=(pl.sprint?5.8:4.3)*(1-.45*clamp(imm,0,1))*(1-.5*crouchK);
   const fx=-Math.sin(pl.yaw), fz=-Math.cos(pl.yaw), rx=Math.cos(pl.yaw), rz=-Math.sin(pl.yaw);
@@ -1236,7 +1260,7 @@ function updateArm(dt,t){
   arm.position.set(ax,ay,az); arm.rotation.set(rx,ry,rz); arm.scale.set(1,1,1+.7*lookK);
   arm.updateMatrix();
 }
-const swing=()=>{ if(emOn) return; if(pipeBtnUse()) return; if(slot===LAVA||slot===INFW){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
+const swing=()=>{ if(pipeBtnUse()) return; if(slot===LAVA||slot===INFW){ infBurst=.25; return; } if(slot===1) useBucket(); else if(slot===SPG) squeezeTap(); else if(slot===FLT) useFlint(); };
 
 /* ===================== inventory + bucket ===================== */
 const CAP=.8, BH=.22, BR=.115, BS=1.3;          /* capacity m3, height, inner radius, model scale */
@@ -1245,7 +1269,7 @@ let slot=0, lastBlock=0, bw=0, msgT=0, lastMsg='', pourHold=false, pourTimer=0, 
 const SPG=8, FLT=10, PIPE=11, SPCAP=.35, SPR=1.45, SPV2=.0015, HB_N=15, HB_PAGE=6, INFW=12, LAVA=13;
 const SLOT_BLK=[null,null,0,1,2,3,4,5,null,6,null,null,null,null,7], blkOf=s=>SLOT_BLK[s], isBlk=s=>SLOT_BLK[s]!=null;   /* slot -> block type (slot 8 = sponge, 10 = flint and steel) */
 let shake=0, hbPage=0;
-let view3=false, emOn=false, emYaw=0, camD=0;   /* third-person view; an emote forces it and freezes where the camera looks */
+let view3=false, camD=0;   /* third-person view */
 const eyeP=new THREE.Vector3(), tfw=new THREE.Vector3();
 let sw=0, sqzHold=false, sqzTimer=0, sqzK=0, sqzAcc=0, crouchTog=false, crouchK=0, lookAcc=0, lookSpd=0, sponMsgT=0, spFull=false;
 const msgEl=$('#msg'), bfill=$('#bfill'), slotEls=[...document.querySelectorAll('.slot[data-s]')];
@@ -1401,7 +1425,7 @@ function rayTree(){
 function hitTree(tr){
   const key=tr.x+','+tr.z, hits=(cutHit.get(key)||0)+1, need=5;
   flash(tr.x+.5,tr.t+Math.min(1.6,tr.th-.5),tr.z+.5);
-  if(hits<need){ cutHit.set(key,hits); say('Дерево: удар '+hits+' из '+need); return; }
+  if(hits<need){ cutHit.set(key,hits); net.event('hit',{k:key,n:hits}); say('Дерево: удар '+hits+' из '+need); return; }
   cutHit.delete(key);
   applyEdit(tr.x,tr.z,tr.t);   /* the column now has an edit, so the tree is gone (other players see it too) */
   for(let i=0;i<tr.th;i++){
@@ -2013,7 +2037,7 @@ function resize(){
 window.addEventListener('resize',resize); resize();
 
 const hint=$('#hint'), knob=$('#knob'), stk=$('#stk');
-const lookBy=(dx,dy,s)=>{ if(emOn) return; lookAcc+=Math.hypot(dx,dy)*s; pl.yaw-=dx*s; pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5); };
+const lookBy=(dx,dy,s)=>{ lookAcc+=Math.hypot(dx,dy)*s; pl.yaw-=dx*s; pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5); };
 const tch=new Map();
 canvas.addEventListener('pointerdown',e=>{
   if(!playing) return;
@@ -2050,36 +2074,12 @@ canvas.addEventListener('pointerup',endT); canvas.addEventListener('pointercance
 window.addEventListener('pointerup',e=>{ if(e.pointerType==='mouse'){ pourHold=false; sqzHold=false; infHold=false; } });
 window.addEventListener('keydown',e=>{ if(!playing||typing(e)) return; keys[e.code]=1; if(e.code==='Space'||e.code.startsWith('Arrow')) e.preventDefault(); hint.classList.add('gone'); });
 window.addEventListener('keyup',e=>{ keys[e.code]=0; });
-const EMOTES=[{id:1,name:'He seems chill?',ic:'😎'}];
-const emBtn=$('#emBtn'), viewBtn=$('#viewBtn'), emWheel=$('#emWheel');
-function updEmUI(){ emBtn.setAttribute('aria-pressed',emOn?'true':'false'); viewBtn.setAttribute('aria-pressed',view3?'true':'false'); }
-function closeWheel(){ emWheel.hidden=true; }
-function openWheel(){
-  const box=$('#emw'); box.textContent='';
-  const c=document.createElement('div'); c.className='emc'; c.textContent='Эмоции'; box.append(c);
-  for(let i=0;i<8;i++){
-    const b=document.createElement('button'), a=-Math.PI/2+i*Math.PI/4, em=EMOTES[i]; b.className='emi';
-    b.style.left=(150+Math.cos(a)*108-38)+'px'; b.style.top=(150+Math.sin(a)*108-38)+'px';
-    if(em){ const e=document.createElement('span'); e.className='e'; e.textContent=em.ic; const t=document.createElement('span'); t.textContent=em.name; b.append(e,t); b.onclick=()=>startEmote(em.id); }
-    else{ b.disabled=true; b.textContent='🔒'; }
-    box.append(b);
-  }
-  try{ if(document.exitPointerLock) document.exitPointerLock(); }catch(_){}
-  emWheel.hidden=false;
-}
-function startEmote(id){
-  closeWheel(); if(emOn) return;
-  emOn=true; emYaw=pl.yaw; pourHold=false; sqzHold=false; updEmUI();
-  say('Эмоция «He seems chill?» — нажмите 😎 ещё раз, чтобы закончить');
-}
-function stopEmote(){ if(!emOn) return; emOn=false; updEmUI(); }
-function emClick(){ if(emOn) stopEmote(); else if(emWheel.hidden) openWheel(); else closeWheel(); }
-function toggleView3(){ view3=!view3; updEmUI(); say(view3?'Вид от 3-го лица':'Вид от 1-го лица'); }
-emBtn.onclick=emClick; viewBtn.onclick=toggleView3;
-emWheel.addEventListener('pointerdown',e=>{ if(e.target===emWheel) closeWheel(); });
+const viewBtn=$('#viewBtn');
+function toggleView3(){ view3=!view3; viewBtn.setAttribute('aria-pressed',view3?'true':'false'); say(view3?'Вид от 3-го лица':'Вид от 1-го лица'); }
+viewBtn.onclick=toggleView3;
 window.addEventListener('keydown',e=>{
   if(!playing||typing(e)||e.repeat) return;
-  if(e.code==='KeyV') toggleView3(); else if(e.code==='KeyG') emClick();
+  if(e.code==='KeyV') toggleView3();
 });
 const ignBtn=$('#ign'), crfBtn=$('#crf');
 ignBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); hint.classList.add('gone'); useFlint(); });
@@ -2093,8 +2093,8 @@ const jb=$('#jump');
 jb.addEventListener('pointerdown',e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); jumpBtn=true; hint.classList.add('gone'); });
 ['pointerup','pointercancel'].forEach(ev=>jb.addEventListener(ev,()=>{ jumpBtn=false; }));
 /* break / place buttons: act at once, then repeat while held */
-function doBreak(){ if(emOn) return; if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
-function doPlace(){ if(emOn) return; if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
+function doBreak(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipeBreak(); return; } if(slot===FLT){ useFlint(); return; } if(slot===SPG){ squeezeTap(); return; } if(slot===1||slot===INFW) return; if(slot===LAVA){ infBurst=.25; return; } if(swingT<0) swingT=0; net.sw++; breakBlock(); }
+function doPlace(){ if(pipeBtnUse()) return; if(slot===PIPE){ pipePlace(); return; } if(slot===LAVA){ scoopLava(); return; } if(slot===1||slot===SPG||slot===FLT||slot===INFW) return; if(swingT<0) swingT=0; net.sw++; placeBlock(isBlk(slot)?blkOf(slot):lastBlock); }
 function holdBtn(el,fn){
   let tm=0;
   const stop=()=>{ clearInterval(tm); tm=0; el.classList.remove('on'); };
@@ -2103,8 +2103,8 @@ function holdBtn(el,fn){
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 holdBtn($('#brk'),doBreak); holdBtn($('#plc'),doPlace);
-$('#ppl').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!emOn&&!pipeBtnUse()) pipePlace(); });
-$('#pbk').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!emOn) pipeBreak(); });
+$('#ppl').addEventListener('pointerdown',e=>{ e.preventDefault(); if(!pipeBtnUse()) pipePlace(); });
+$('#pbk').addEventListener('pointerdown',e=>{ e.preventDefault(); pipeBreak(); });
 let lastKeyAct=0;
 window.addEventListener('keydown',e=>{
   if(!playing||typing(e)||(e.code!=='KeyQ'&&e.code!=='KeyE')) return;
@@ -2131,28 +2131,56 @@ rainBtn.addEventListener('click',()=>{ rain=!rain; rainBtn.setAttribute('aria-pr
 
 /*LAVA-START*/
 /* ===================== infinite water bucket ===================== */
+/* Redmi 13C only: how fast the infinite buckets pour (drops per second) */
+const FILL_DEF=24, R13_MODELS=/23100RN82L|23106RN0DA|23108RN04Y|2311DRN14I|23124RN87[CGI]|Redmi 13C/i;
+const SPEEDS=[.25,.5,.75,1,1.5,...Array.from({length:29},(_,i)=>i+2)];   /* times the normal speed, up to 30 */
+const DROPS_MAX=144;   /* drops per second a phone can still carry */
+let isRedmi=false, fillX=1;
 let infHold=false, infBurst=0, infAcc=0, infN=0, infSent=0;
 const infDir=new THREE.Vector3();
 function updateInf(dt,now){
   infBurst=Math.max(0,infBurst-dt);
+  if(stream) stream.visible=false; calm=false;
   const lv=slot===LAVA;
-  if(!(infHold||infBurst>0)||(slot!==INFW&&!lv)||emOn||!playing){ infAcc=0; infN=0; infBurst=0; return; }
+  if(!(infHold||infBurst>0)||(slot!==INFW&&!lv)||!playing){ infAcc=0; infN=0; infBurst=0; return; }
   camera.getWorldDirection(infDir);
   const d=infDir, x=eyeP.x+d.x*.6, z=eyeP.z+d.z*.6, y=Math.max(eyeP.y+d.y*.6-.2,surfAt(x-OX,z-OZ)+.08);
   const vx=d.x*4.5, vy=d.y*4.5+.6, vz=d.z*4.5;
-  infAcc+=dt*24;   /* big drops: much cheaper for a phone than the fine spray of the ordinary bucket */
-  while(infAcc>=1){ infAcc--; infN++; infDrop(x,y,z,vx,vy,vz,lv); }
-  if(net.on&&infN&&now-infSent>150){ net.event('inf',{x:r2(x),y:r2(y),z:r2(z),vx:r2(vx),vy:r2(vy),vz:r2(vz),n:infN,lv:lv?1:0}); infN=0; infSent=now; }
+  const mult=isRedmi?fillX:1, rate=mult*FILL_DEF, drops=Math.min(rate,DROPS_MAX), vol=rate/drops;
+  infAcc+=dt*drops;   /* big drops: much cheaper for a phone than the fine spray of the ordinary bucket */
+  const wide=wideFor(mult);
+  if(wide){ calm=true; showStream(x,y,z,vx,vy,vz,lv,mult); }
+  while(infAcc>=1){ infAcc--; infN++; infDrop(x,y,z,vx,vy,vz,lv,vol,wide,false); }
+  if(net.on&&infN&&now-infSent>150){ net.event('inf',{x:r2(x),y:r2(y),z:r2(z),vx:r2(vx),vy:r2(vy),vz:r2(vz),n:infN,lv:lv?1:0,m:r2(vol),r:r2(wide)}); infN=0; infSent=now; }
 }
-function infDrop(x,y,z,vx,vy,vz,lv){
+const wideFor=m=>m>3?.55+Math.min(30,m)/30*1.05:0;   /* above 3x the pour is drawn as one stream and lands wide */
+let stream=null, calm=false, seen=0;
+function showStream(x,y,z,vx,vy,vz,lv,mult){
+  if(!stream){ stream=makeJet().mesh; scene.add(stream); }
+  const pos=stream.geometry.attributes.position.array, base=.035+.075*Math.sqrt(mult/30);
+  let hit=false, px=x, py=y, pz=z;
+  for(let k=0;k<JET_N;k++){
+    const t=k*.055;
+    if(!hit){ px=x+vx*t; py=y+vy*t-4.9*t*t; pz=z+vz*t; if(k>0&&(solidP(px,py,pz)||pipeWaterAt(px,py,pz))) hit=true; }
+    _t0.set(vx,vy-9.8*t,vz); _n0.set(camera.position.x-px,camera.position.y-py,camera.position.z-pz);
+    _b0.crossVectors(_t0,_n0); if(_b0.lengthSq()<1e-10) _b0.set(1,0,0); _b0.normalize();
+    const w=base*(.4+1.1*k/JET_N);
+    pos.set([px-_b0.x*w,py-_b0.y*w,pz-_b0.z*w,px+_b0.x*w,py+_b0.y*w,pz+_b0.z*w],k*6);
+  }
+  stream.geometry.attributes.position.needsUpdate=true;
+  stream.material.color.setHex(lv?0xff7a14:0x8fd2ff); stream.material.opacity=lv?.95:.72; stream.visible=true;
+}
+function infDrop(x,y,z,vx,vy,vz,lv,vol,wide,remote){
   const j=()=>(Math.random()-.5)*.35;
   if(lv) lavaOn=true;
-  spawn(x-OX+j()*.2,y,z-OZ+j()*.2,vx+j(),vy+j(),vz+j(),3,lv?4:3,.09+Math.random()*.05);
+  spawn(x-OX+j()*.2,y,z-OZ+j()*.2,vx+j(),vy+j(),vz+j(),3,lv?4:3,(.09+Math.random()*.05)*Math.cbrt(vol));
+  P.vol[pPtr]=vol; P.wide[pPtr]=wide;
+  if(wide&&!(remote&&++seen%4===0)) P.size[pPtr]=0;   /* the stream shows it (friends still see a few drops) */
 }
 function onInf(p){
   if(!p||![p.x,p.y,p.z,p.vx,p.vy,p.vz].every(fin)) return;
-  const k=clamp(p.n|0,0,12), c=v=>clamp(v,-8,8);
-  for(let i=0;i<k;i++) infDrop(p.x,p.y,p.z,c(p.vx),c(p.vy),c(p.vz),!!p.lv);
+  const k=clamp(p.n|0,0,48), c=v=>clamp(v,-8,8);
+  for(let i=0;i<k;i++) infDrop(p.x,p.y,p.z,c(p.vx),c(p.vy),c(p.vz),!!p.lv,clamp(fin(p.m)?p.m:1,1,5),clamp(fin(p.r)?p.r:0,0,1.6),true);
 }
 
 /* ===================== lava: a second fluid that runs through the very same code as water ===================== */
@@ -2199,7 +2227,7 @@ function shiftLava(dx,dz){
     lavaCache.delete(key); lavaOn=true;
   }
 }
-function landLava(ci,cj,vy){ lavaOn=true; withLava(()=>landDrop(ci,cj,vy,BLAST_V)); }
+function landLava(ci,cj,vy,vol,wide){ lavaOn=true; withLava(()=>{ if(wide>0) landWide(ci,cj,BLAST_V*vol,wide); else landDrop(ci,cj,vy,BLAST_V*vol); }); }
 
 /* scoop lava up around the point under the crosshair */
 function scoopAt(x,z){
@@ -2210,7 +2238,6 @@ function scoopAt(x,z){
   return got;
 }
 function scoopLava(){
-  if(emOn) return;
   camera.getWorldDirection(infDir);
   for(let d=.3;d<=REACH;d+=.1){
     const x=eyeP.x+infDir.x*d, y=eyeP.y+infDir.y*d, z=eyeP.z+infDir.z*d, c=cellAt(x,z);
@@ -2240,6 +2267,7 @@ function coolLava(){
     }
     if(!hit) continue;
     const x=OX+bx, z=OZ+bz, top=getH(x,z);
+    if(!ownsBlock(x,z)) continue;   /* one player decides, the others receive the block */
     if(vol>=OBS_MIN&&made<3&&top<MAXH&&flAt(x,top,z)===undefined){
       made++;
       if(Math.abs(pl.x-(x+.5))<.8&&Math.abs(pl.z-(z+.5))<.8&&pl.y<top+1&&pl.y+1.8>top) pl.y=top+1;   /* do not trap the player inside the new block */
@@ -2292,6 +2320,91 @@ for(const id of ['#pwa','#plv']){ const b=$(id), stop=()=>{ infHold=false; b.cla
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,stop));
   b.addEventListener('contextmenu',e=>e.preventDefault()); }
 /*LAVA-END*/
+
+/*SYNC-START*/
+/* ===================== one world for everyone: water and lava =====================
+   Every player simulates the liquids, and about every 2 s each block column is corrected by the player standing nearest to it.
+   A newcomer asks for the whole state first and corrects nobody until it has it. */
+const SKIP=65535, sync={est:false,since:0,last:0,hello:0};
+function ownsBlock(x,z){
+  if(!net.on) return true;
+  if(!sync.est) return false;
+  const d=(px,pz)=>(x+.5-px)**2+(z+.5-pz)**2, mine=d(pl.x,pl.z);
+  for(const q of net.players.values()){
+    if(!q.est||!q.hasPos||Math.max(Math.abs(q.tx-x),Math.abs(q.tz-z))>20) continue;
+    const o=d(q.tx,q.tz); if(o<mine-.01||(o<=mine+.01&&q.id<myId)) return false;
+  }
+  return true;
+}
+const blockSum=(a,bx,bz)=>{ let t=0; for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++) t+=a[(bz*S+dj)*n+bx*S+di]; return t/(S*S); };   /* average depth = m3 in the block column */
+const b64=u=>{ const b=new Uint8Array(u.buffer); let t=''; for(let i=0;i<b.length;i+=4096) t+=String.fromCharCode.apply(null,b.subarray(i,i+4096)); return btoa(t); };
+const unb64=t=>{ const r=atob(t), b=new Uint8Array(r.length); for(let i=0;i<r.length;i++) b[i]=r.charCodeAt(i); return new Uint16Array(b.buffer); };
+const pack=(a,all)=>{ const u=new Uint16Array(W*D); for(let bz=0;bz<D;bz++)for(let bx=0;bx<W;bx++) u[bz*W+bx]=(all||ownsBlock(OX+bx,OZ+bz))?Math.min(65000,Math.round(blockSum(a,bx,bz)*1000)):SKIP; return b64(u); };
+/* bring one block column of the array a to the average depth v */
+function setBlock(a,bx,bz,v,force){
+  const cur=blockSum(a,bx,bz); if(Math.abs(v-cur)<(force?.002:.04)) return false;
+  const t=force?v:cur+(v-cur)*.7, scale=(v>.002&&cur>t*.5)?t/cur:0;
+  for(let dj=0;dj<S;dj++)for(let di=0;di<S;di++){ const c=(bz*S+dj)*n+bx*S+di; a[c]=v<=.002&&force?0:(scale?a[c]*scale:t); }
+  return true;
+}
+function applyGrid(a,cache,ox,oz,text,force){
+  const u=unb64(text); if(u.length!==W*D) return false;
+  let wet=false;
+  for(let j=0;j<D;j++)for(let i=0;i<W;i++){
+    const q=u[j*W+i]; if(q===SKIP) continue;
+    const v=q/1000, bx=ox+i-OX, bz=oz+j-OZ;
+    if(bx>=0&&bz>=0&&bx<W&&bz<D){ if(setBlock(a,bx,bz,v,force)&&v>.002) wet=true; }
+    else cache.set((ox+i)+','+(oz+j),new Float32Array(S*S).fill(v));
+  }
+  return wet;
+}
+const packCache=cache=>{ const out=[]; for(const [k,a] of cache){ let t=0; for(const v of a) t+=v; const p=k.split(','); out.push([+p[0],+p[1],Math.round(t/a.length*1000)]); if(out.length>=4000) break; } return out; };
+function applyCache(a,cache,list){
+  if(!Array.isArray(list)) return;
+  for(const e of list.slice(0,4000)){
+    if(!Array.isArray(e)||!e.every(Number.isFinite)) continue;
+    const v=clamp(e[2]/1000,0,65), bx=e[0]-OX, bz=e[1]-OZ;
+    if(bx>=0&&bz>=0&&bx<W&&bz<D) setBlock(a,bx,bz,v,true); else cache.set(e[0]+','+e[1],new Float32Array(S*S).fill(v));
+  }
+}
+const snapshot=all=>({i:myId,ox:OX,oz:OZ,w:pack(h,all),l:pack(L.h,all)});
+function syncReset(){ sync.est=false; sync.since=performance.now(); sync.last=sync.hello=0; }
+function syncTick(now){
+  if(!net.on||!net.ready||!net.ch) return;
+  if(!sync.est){
+    if(!net.players.size){ if(now-sync.since>5000) sync.est=true; return; }
+    if(now-sync.hello>2500){ sync.hello=now; net.event('hello',{i:myId}); }
+    if(now-sync.since>9000) sync.est=true;   /* nobody answered */
+    return;
+  }
+  if(!net.players.size||now-sync.last<2000) return;
+  sync.last=now; net.event('sy',snapshot(false));
+}
+function onHello(p){
+  if(!p||!sync.est) return;
+  for(const q of net.players.values()) if(q.est&&q.id!==p.i&&q.id<myId) return;   /* one player answers */
+  const m=snapshot(true); m.to=p.i; m.wc=packCache(wcache); m.lc=packCache(lavaCache); m.hits=[...cutHit];
+  net.event('sy',m);
+}
+function onSync(p){
+  if(!p||!Number.isInteger(p.ox)||!Number.isInteger(p.oz)||typeof p.w!=='string'||typeof p.l!=='string'||p.w.length>20000||p.l.length>20000) return;
+  const q=net.players.get(p.i); if(q) q.est=true;
+  const full=!!p.to;
+  if(full&&p.to!==myId) return;
+  if(full&&sync.est) return;
+  if(!full&&!sync.est) return;   /* wait for the whole state first */
+  try{
+    applyGrid(h,wcache,p.ox,p.oz,p.w,full);
+    if(applyGrid(L.h,lavaCache,p.ox,p.oz,p.l,full)) lavaOn=true;
+  }catch(_){ return; }
+  if(full){
+    applyCache(h,wcache,p.wc); applyCache(L.h,lavaCache,p.lc); lavaOn=true;
+    if(Array.isArray(p.hits)) for(const e of p.hits.slice(0,500)) if(Array.isArray(e)) onHit({k:e[0],n:e[1]});
+    sync.est=true;
+  }
+}
+function onHit(p){ if(p&&typeof p.k==='string'&&p.k.length<20&&p.n>0&&p.n<5) cutHit.set(p.k,p.n|0); }
+/*SYNC-END*/
 
 /*MP-START*/
 /* ===================== menu, skins, multiplayer (Supabase) ===================== */
@@ -2532,50 +2645,16 @@ function removeRemote(id){
   net.players.delete(id); updateRoomHud();
 }
 const meAv=makeAvatar(skinMat('p0')); meAv.g.visible=false; meAv.tag.visible=false; scene.add(meAv.g);
-const meR={av:meAv,own:true,x:0,y:0,z:0,yaw:0,pitch:0,spd:0,phase:0,slot:0,swT:-1,tk:0,cr:false,em:0,skin:'p0'};
+const meR={av:meAv,own:true,x:0,y:0,z:0,yaw:0,pitch:0,spd:0,phase:0,slot:0,swT:-1,tk:0,cr:false,skin:'p0'};
 function updateMe(dt,t,show){
   meAv.g.visible=show; if(!show) return;
   if(meR.skin!==mySkin.id){ meR.skin=mySkin.id; meAv.setMat(skinMat(mySkin.id)); }
   meR.x=pl.x; meR.y=pl.y; meR.z=pl.z; meR.yaw=pl.yaw; meR.pitch=pl.pitch;
   meR.spd+=(Math.hypot(pl.vx,pl.vz)-meR.spd)*Math.min(1,10*dt);
-  meR.cr=crouchK>.5; meR.slot=slot; meR.swT=swingT; meR.tk=tiltK; meR.em=emOn?1:0;
+  meR.cr=crouchK>.5; meR.slot=slot; meR.swT=swingT; meR.tk=tiltK;
   poseCore(meR,dt,t);
 }
 const pkT2=new THREE.Vector3();
-/* ---------- emote "He seems chill?": a fast 3.2 s loop copied from the original (snappy pose changes, always in a squat). Angles are limb angles: x swings forward/up, z sideways ---------- */
-const PI=Math.PI, EM_LEN=3.2;
-const EM_P=(t,h,o)=>Object.assign({t,h,by:PI,dy:0,hx:0,hy:0,hz:0,rax:0,raz:.06,lax:0,laz:-.06,rlx:0,rlz:0,llx:0,llz:0},o);
-const EM_CHILL=[
-  EM_P(0.00,0.22,{rax:.35,raz:1.45,lax:.35,laz:-1.45,rlx:.45,llx:.45,rlz:.6,llz:-.6,hx:.05}),                       /* wide squat, fists out to the sides */
-  EM_P(0.28,0.46,{by:PI*.72,rax:1.5,raz:.1,lax:-.4,laz:-.2,rlx:.7,llx:-.5,rlz:.25,llz:-.2,hy:-.3}),                /* turn, one arm points straight out */
-  EM_P(0.52,0.98,{by:PI*.82,rax:3.1,raz:.2,lax:.9,laz:-.9,rlx:1.1,llx:-.1,rlz:.1,hz:.18}),                         /* one fist straight up, one knee lifted */
-  EM_P(1.04,1.42,{rax:1.0,raz:-.9,lax:1.0,laz:.9,rlx:.5,llx:.5,rlz:.25,llz:-.25,hx:-.25}),                         /* arms crossed on the chest */
-  EM_P(1.50,1.76,{by:PI*.45,rax:2.8,raz:.3,lax:.3,laz:-.2,rlx:.5,llx:.3,rlz:.3,llz:-.3,hz:-.35,hx:.1}),            /* turning away, hand at the head */
-  EM_P(1.84,2.28,{by:0,rax:.1,raz:.5,lax:.1,laz:-.5,rlx:.5,llx:.5,rlz:.65,llz:-.65,hx:-.1}),                       /* back to us, deep squat */
-  EM_P(2.34,2.64,{by:PI*.55,rax:.6,raz:.1,lax:.6,laz:-.1,rlx:1.0,llx:.6,rlz:.1,llz:-.3,hx:-.1}),                   /* side on, squatting with a knee up */
-  EM_P(2.72,3.00,{by:PI*.8,rax:2.9,raz:.3,lax:.3,laz:-.2,rlx:.8,llx:.5,rlz:.2,llz:-.4,hz:.15})                      /* squatting, one arm up */
-];
-function emotePose(t){
-  const N=EM_CHILL.length, x=((t%EM_LEN)+EM_LEN)%EM_LEN;
-  let i=N-1; for(let k=0;k<N;k++){ if(x>=EM_CHILL[k].t) i=k; }
-  const a=EM_CHILL[i], b=EM_CHILL[(i+1)%N], end=(i+1<N)?b.t:EM_LEN;
-  const f=x<a.h?0:smooth(0,1,(x-a.h)/Math.max(.02,end-a.h)), o={};
-  for(const k in a) if(k!=='t'&&k!=='h') o[k]=a[k]+(b[k]-a[k])*f;
-  o.dy+=(.5+.5*Math.sin(t*15.7))*.03;
-  return o;
-}
-const LEGLEN=12*SK;
-function applyEmote(av,r,K,t){
-  const E=emotePose(t), L=(a,b)=>a+(b-a)*K;
-  const cR=Math.cos(E.rlz)*Math.cos(E.rlx), cL=Math.cos(E.llz)*Math.cos(E.llx);
-  const drop=LEGLEN*(1-Math.max(cR,cL,.3));   /* bent legs lower the body so the feet stay on the ground */
-  av.g.rotation.y=r.yaw+E.by*K; av.g.position.y=r.y+(E.dy-drop)*K;
-  av.head.rotation.x=L(av.head.rotation.x,E.hx); av.head.rotation.y=E.hy*K; av.head.rotation.z=E.hz*K;
-  av.rarm.rotation.set(L(av.rarm.rotation.x,E.rax),0,E.raz*K);
-  av.larm.rotation.set(L(av.larm.rotation.x,E.lax),0,E.laz*K);
-  av.rleg.rotation.set(L(av.rleg.rotation.x,E.rlx),0,E.rlz*K);
-  av.lleg.rotation.set(L(av.lleg.rotation.x,E.llx),0,E.llz*K);
-}
 function poseCore(r,dt,t){
   const av=r.av;
     const kk=Math.min(1,r.spd/4.3); r.phase+=r.spd*dt*1.9;
@@ -2584,7 +2663,7 @@ function poseCore(r,dt,t){
     av.head.rotation.x=clamp(r.pitch,-1.2,1.2);
     /* sneaking, as in Minecraft: torso leans forward about the hips, head and arms follow it down, legs step back, name tag lowers */
     const ck=r.ck=(r.ck||0)+((r.cr?1:0)-(r.ck||0))*Math.min(1,12*dt), ln=.5*ck, lc=Math.cos(ln), ls=Math.sin(ln);
-    av.body.rotation.x=-ln;
+    av.body.rotation.set(-ln,0,0);
     av.head.position.y=(12+12*lc)*SK-1.2*SK*ck; av.head.position.z=-12*ls*SK;
     av.rarm.position.y=av.larm.position.y=av.head.position.y; av.rarm.position.z=av.larm.position.z=av.head.position.z;
     av.rleg.position.z=av.lleg.position.z=3*SK*ck;
@@ -2597,10 +2676,7 @@ function poseCore(r,dt,t){
     av.bucketM.visible=r.slot===1||r.slot===INFW||r.slot===LAVA; av.blockM.visible=isBlk(r.slot); av.spongeM.visible=r.slot===SPG; av.flintM.visible=r.slot===FLT;
     if(isBlk(r.slot)){ const c=BT[blkOf(r.slot)].top; av.blockM.material.color.setRGB(c[0],c[1],c[2]); }
     else if(r.slot===1) av.bucketM.rotation.x=r.tk*1.7;
-  av.head.rotation.y=0; av.head.rotation.z=0; av.rarm.rotation.z=0; av.larm.rotation.z=0; av.rleg.rotation.z=0; av.lleg.rotation.z=0;
-  r.emK=(r.emK||0)+((r.em?1:0)-(r.emK||0))*Math.min(1,16*dt);
-  if(r.em) r.emT=(r.emT||0)+dt; else if(r.emK<.01) r.emT=0;
-  if(r.emK>.004) applyEmote(av,r,r.emK,r.emT||0);
+  av.head.rotation.y=0; av.head.rotation.z=0; av.rarm.rotation.y=0; av.larm.rotation.y=0; av.rarm.rotation.z=0; av.larm.rotation.z=0; av.rleg.rotation.z=0; av.lleg.rotation.z=0;
 }
 function updateRemotes(dt,t){
   for(const r of net.players.values()){
@@ -2951,7 +3027,7 @@ function updateJet(P,dt){
 }
 function updatePipes(dt){
   /* ghost of the end you are about to fix, and the line from the first end */
-  if(slot===PIPE&&!emOn){
+  if(slot===PIPE){
     const a=aimPoint(); placeEnd(ghostFl,a.p,a.n,null); ghostFl.visible=true;
     if(pipePend){ const pa=ghostLine.geometry.attributes.position; pa.setXYZ(0,pipePend.p.x,pipePend.p.y,pipePend.p.z); pa.setXYZ(1,a.p.x,a.p.y,a.p.z); pa.needsUpdate=true; ghostLine.visible=true; }
     else ghostLine.visible=false;
@@ -2988,7 +3064,7 @@ function onState(p){
   if(!fin(p.x)||!fin(p.y)||!fin(p.z)||!fin(p.a)||!fin(p.p)) return;
   let r=net.players.get(p.i); if(!r) r=addRemote(p.i);
   r.seen=performance.now();
-  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1; r.em=(p.e|0)===1?1:0;
+  r.tx=p.x; r.ty=p.y; r.tz=p.z; r.tyaw=p.a; r.tp=p.p; r.slot=clamp(p.s|0,0,HB_N-1); r.tk=fin(p.t)?clamp(p.t,0,1):0; r.cr=(p.c|0)===1;
   if(!r.hasPos){ r.x=p.x; r.y=p.y; r.z=p.z; r.yaw=p.a; r.pitch=p.p; r.sw=p.w|0; r.hasPos=true; }
   else if((p.w|0)!==r.sw){ r.sw=p.w|0; r.swT=0; }
   if(p.po) applyPour(p.po);
@@ -3024,11 +3100,11 @@ function syncRoster(){
 }
 function netTick(now){
   if(!net.on||!net.ready||!net.ch||now-net.lastSend<100) return;
-  const tl=tiltK>.02?1:0, cr=crouchK>.5?1:0, em=emOn?1:0;
+  const tl=tiltK>.02?1:0, cr=crouchK>.5?1:0;
   const moved=Math.abs(pl.x-net.lx)+Math.abs(pl.y-net.ly)+Math.abs(pl.z-net.lz)+Math.abs(pl.yaw-net.lyaw)+Math.abs(pl.pitch-net.lp)>.002;
-  if(!moved&&!net.pour&&!net.take&&net.sw===net.lsw&&tl===net.ltl&&cr===net.lcr&&em===net.lem&&slot===net.lslot&&now-net.lastSend<600) return;
-  net.lastSend=now; net.lx=pl.x; net.ly=pl.y; net.lz=pl.z; net.lyaw=pl.yaw; net.lp=pl.pitch; net.lsw=net.sw; net.ltl=tl; net.lslot=slot; net.lcr=cr; net.lem=em;
-  const pay={i:myId,x:r2(pl.x),y:r2(pl.y),z:r2(pl.z),a:r2(pl.yaw),p:r2(pl.pitch),s:slot,w:net.sw,t:r2(tiltK),c:cr,e:em};
+  if(!moved&&!net.pour&&!net.take&&net.sw===net.lsw&&tl===net.ltl&&cr===net.lcr&&slot===net.lslot&&now-net.lastSend<600) return;
+  net.lastSend=now; net.lx=pl.x; net.ly=pl.y; net.lz=pl.z; net.lyaw=pl.yaw; net.lp=pl.pitch; net.lsw=net.sw; net.ltl=tl; net.lslot=slot; net.lcr=cr;
+  const pay={i:myId,x:r2(pl.x),y:r2(pl.y),z:r2(pl.z),a:r2(pl.yaw),p:r2(pl.pitch),s:slot,w:net.sw,t:r2(tiltK),c:cr};
   if(net.pour){ const q=net.pour; pay.po={x:r2(q.x),y:r2(q.y),z:r2(q.z),vx:r2(q.vx),vy:r2(q.vy),vz:r2(q.vz),n:q.n}; net.pour=null; }
   if(net.take){ const q=net.take; pay.tk={x:r2(q.x),z:r2(q.z),v:Math.round(q.v*10000)/10000}; net.take=null; }
   net.ch.send({type:'broadcast',event:'st',payload:pay});
@@ -3080,7 +3156,7 @@ async function enterRoom(room){
     if(res.error) throw res.error;
     rows.push(...res.data); if(res.data.length<1000) break;
   }
-  net.room=room; net.on=true; net.ready=false; net.q=Promise.resolve(); net.players.clear();
+  syncReset(); net.room=room; net.on=true; net.ready=false; net.q=Promise.resolve(); net.players.clear();
   edits.clear();
   { const fl=roomFlags(room.name); SH=fl.deep?DEEP:0; riversOn=fl.rivers; }   /* old rooms keep their old, shallower world */
   for(const r of rows){
@@ -3097,6 +3173,9 @@ async function enterRoom(room){
     .on('broadcast',{event:'rain'},m=>onRain(m.payload))
     .on('broadcast',{event:'inf'},m=>onInf(m.payload))
     .on('broadcast',{event:'scoop'},m=>onScoop(m.payload))
+    .on('broadcast',{event:'sy'},m=>onSync(m.payload))
+    .on('broadcast',{event:'hello'},m=>onHello(m.payload))
+    .on('broadcast',{event:'hit'},m=>onHit(m.payload))
     .on('broadcast',{event:'tnt'},m=>onTnt(m.payload))
     .on('broadcast',{event:'pipe'},m=>onPipe(m.payload))
     .on('broadcast',{event:'pipes'},m=>onPipes(m.payload))
@@ -3120,7 +3199,7 @@ const errText=e=>(e&&e.message)?String(e.message).slice(0,140):'Ошибка с�
 function showScreen(id){
   menu.dataset.s=id;
   qa('#menu .scr').forEach(s=>{ s.hidden=s.id!==id; });
-  mTitle.textContent={sMain:'FLOWCRAFT',sMulti:'Мультиплеер',sSkin:'Скин',sPause:'Меню'}[id]||'FLOWCRAFT';
+  mTitle.textContent={sMain:'FLOWCRAFT',sMulti:'Мультиплеер',sSkin:'Скин',sPause:'Меню',sSet:'Настройки'}[id]||'FLOWCRAFT';
   clearInterval(roomPoll); roomPoll=0;
   if(id==='sMulti'){ setStatus(''); refreshRooms(); roomPoll=setInterval(refreshRooms,5000); }
   if(id==='sSkin') drawSkinUI();
@@ -3254,33 +3333,45 @@ openMenu(false);
 /* ===================== loop ===================== */
 buildWorld(); pl.y=maxH(pl.x,pl.z); setSimOffset(); warm(600); rebuildMarkers();
 let acc=0,last=performance.now(),fr=0;
+let MAXSTEPS=PHONE?4:8;   /* on a slow frame the water slows down instead of making the game stutter */
+let meshT=0, meshN=0, perfT=0, perfN=0;
+/* if frames are slow, draw fewer pixels; give them back when there is headroom */
+function adaptQuality(ms){
+  if(HQ||ms>250) return;   /* a hidden tab or a one-off stall */
+  perfT+=ms; if(++perfN<60) return;
+  const avg=perfT/perfN; perfT=perfN=0;
+  const next=avg>36?Math.max(PR_MIN,pr-.15):(avg<19?Math.min(PR_MAX,pr+.1):pr);
+  if(next!==pr){ pr=next; renderer.setPixelRatio(pr); resize(); }
+}
 const xhEl=$('#xh'), volEl=$('#vol'), cnEl=$('#cn'), uw=$('#uw'); let wasUnder=false;
 function frame(now){
-  const fdt=Math.min(.05,(now-last)/1000); last=now;
+  adaptQuality(now-last); const fdt=Math.min(.05,(now-last)/1000); last=now;
   maybeShift();
   if(!playing) pl.yaw+=fdt*.07;   /* the menu shows the world slowly turning */
   movePlayer(fdt); playerWater(fdt);
   acc+=fdt; let steps=0;
-  while(acc>=DT&&steps<8){ step(); if(lavaOn) withLava(step); acc-=DT; steps++; }
-  if(steps===8) acc=0;
-  buildSurface(fdt); buildFalls(fdt); if(lavaOn) withLava(()=>{ buildSurface(fdt); buildFalls(fdt); }); lavaSurf.visible=lavaFalls.visible=lavaOn; updateParticles(fdt,fdt);
+  while(acc>=DT&&steps<MAXSTEPS){ step(); if(lavaOn) withLava(step); acc-=DT; steps++; }
+  if(steps===MAXSTEPS) acc=0;
+  meshT+=fdt;
+  if(!PHONE||(++meshN&1)){ const mt=meshT; meshT=0; buildSurface(mt); buildFalls(mt); if(lavaOn) withLava(()=>{ buildSurface(mt); buildFalls(mt); }); }   /* phones rebuild the liquid meshes every other frame */
+  lavaSurf.visible=lavaFalls.visible=lavaOn; updateParticles(fdt,fdt);
   uniforms.uTime.value=now/1000;
+  uniforms.uFoam.value+=((calm?.15:1)-uniforms.uFoam.value)*Math.min(1,2*fdt);
   const bob=pl.ground?Math.sin(pl.phase*2)*.03*pl.k:0;
   dip*=Math.exp(-9*fdt);
   crouchK+=(((crouchTog||keys.KeyC)?1:0)-crouchK)*Math.min(1,10*fdt); crhBtn.classList.toggle('on',!!(crouchTog||keys.KeyC));
   eyeP.set(pl.x,pl.y+1.62-.72*crouchK+bob-dip,pl.z);
   if(shake>.002){ eyeP.x+=(Math.random()-.5)*.16*shake; eyeP.y+=(Math.random()-.5)*.16*shake; shake*=Math.exp(-4*fdt); } else shake=0;
   camera.position.copy(eyeP);
-  if(emOn) camera.rotation.set(-.12,emYaw,0); else camera.rotation.set(pl.pitch,pl.yaw,0);   /* during an emote the camera does not follow where you look */
-  camD+=(((view3||emOn)?(emOn?3.4:3.7):0)-camD)*Math.min(1,6*fdt);
-  const third=view3||emOn||meR.emK>.03||camD>.25;
+  camera.rotation.set(pl.pitch,pl.yaw,0);
+  camD+=((view3?3.7:0)-camD)*Math.min(1,6*fdt);
+  const third=view3||camD>.25;
   if(third&&camD>.05){
     camera.updateMatrixWorld(); camera.getWorldDirection(tfw);
     let d=camD; for(let q=.3;q<=camD;q+=.3){ if(camSolid(eyeP.x-tfw.x*q,eyeP.y-tfw.y*q,eyeP.z-tfw.z*q)){ d=Math.max(.35,q-.4); break; } }
-    camera.position.set(eyeP.x-tfw.x*d,eyeP.y-tfw.y*d+(emOn?.15:0),eyeP.z-tfw.z*d);
+    camera.position.set(eyeP.x-tfw.x*d,eyeP.y-tfw.y*d,eyeP.z-tfw.z*d);
   }
-  hRoot.visible=!third; xhEl.style.display=emOn?'none':'';
-  meR.emK=meR.emK||0;
+  hRoot.visible=!third;
   const tf=FOV+(pl.sprint&&pl.k>.8?7:0);
   if(Math.abs(camera.fov-tf)>.05){ camera.fov+=(tf-camera.fov)*Math.min(1,8*fdt); camera.updateProjectionMatrix(); }
   sky.position.copy(camera.position);
@@ -3291,16 +3382,48 @@ function frame(now){
     scene.fog.color.set(under?0x2a7fa8:FOG); scene.fog.near=under?.5:20; scene.fog.far=under?16:FAR;
   }
   updateChunks(now); updateArm(fdt,now/1000); updateBucket(fdt,now/1000); armWorld(fdt,now/1000);
-  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); netTick(now);
+  updatePickups(fdt); updateTarget(); updateHandBlock(); updateSponge(fdt,now/1000); updateFlintModel(); updateTnts(fdt); updateFxs(fdt); updateMe(fdt,now/1000,third); updateRemotes(fdt,now/1000); updatePipes(fdt); updateInf(fdt,now); updateLava(fdt,now/1000); netTick(now); syncTick(now);
   if(++fr%12===0){
     let s=0; for(let i=0;i<NN;i++) s+=h[i];
     volEl.textContent=Math.round(s*DX*DX).toLocaleString('ru-RU'); cnEl.textContent=chunks.size;
   }
+  if(PHONE&&fr%3===0) renderer.shadowMap.needsUpdate=true;
   renderer.clear(); renderer.render(scene,camera);
   
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---------- settings: graphics mode ---------- */
+function showGraphics(){ $('#gFast').setAttribute('aria-pressed',String(!HQ)); $('#gOld').setAttribute('aria-pressed',String(HQ)); }
+function setGraphics(old){
+  HQ=!!old; store.set('w3d_hq',HQ?'1':'0');
+  PHONE=TOUCH&&!HQ; DT=PHONE?0.016:0.012; MAXSTEPS=PHONE?4:8; RD=PHONE?4:5; FAR=C*RD-3;
+  if(!wasUnder) scene.fog.far=FAR;
+  pr=PR_MAX; renderer.setPixelRatio(pr); perfT=perfN=0;
+  renderer.shadowMap.type=PHONE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=!PHONE; renderer.shadowMap.needsUpdate=true;
+  scene.traverse(o=>{ if(o.material) for(const m of [].concat(o.material)) m.needsUpdate=true; });   /* shaders are rebuilt for the new shadow type */
+  resize(); showGraphics();
+}
+let setBack='sMain';
+$('#bSet').onclick=()=>{ setBack='sMain'; showGraphics(); showScreen('sSet'); };
+$('#bSetP').onclick=()=>{ setBack='sPause'; showGraphics(); showScreen('sSet'); };
+$('#bSetOk').onclick=()=>showScreen(setBack);
+$('#gFast').onclick=()=>setGraphics(false);
+$('#gOld').onclick=()=>setGraphics(true);
+
+/* ---------- Redmi 13C: bucket speed ---------- */
+const fillName=v=>String(v).replace('.',',')+'×';
+function setRedmi(v){ isRedmi=!!v; $('#isR13').checked=isRedmi; $('#r13Box').hidden=!isRedmi; }
+fillX=SPEEDS.includes(+store.get('w3d_fillx'))?+store.get('w3d_fillx'):1;
+$('#fillSpd').value=SPEEDS.indexOf(fillX); $('#fillVal').textContent=fillName(fillX);
+$('#fillSpd').addEventListener('input',e=>{ fillX=SPEEDS[+e.target.value]||1; $('#fillVal').textContent=fillName(fillX); store.set('w3d_fillx',String(fillX)); });
+$('#isR13').addEventListener('change',e=>{ setRedmi(e.target.checked); store.set('w3d_r13',e.target.checked?'1':'0'); });
+{ const saved=store.get('w3d_r13');   /* the player's own choice wins over detection */
+  setRedmi(saved==='1'||(saved!=='0'&&R13_MODELS.test(navigator.userAgent||'')));
+  const ud=navigator.userAgentData;
+  if(saved===null&&ud&&ud.getHighEntropyValues) ud.getHighEntropyValues(['model']).then(v=>{ if(store.get('w3d_r13')===null&&R13_MODELS.test(v.model||'')) setRedmi(true); },()=>{}); }
 
 })();
 </script></body></html>
